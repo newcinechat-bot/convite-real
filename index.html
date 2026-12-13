@@ -20,6 +20,11 @@
       --border: #eadcf8;
       --badge-ok-bg: #dcfce7;
       --badge-ok-text: #166534;
+      --badge-warn-bg: #fef3c7;
+      --badge-warn-text: #92400e;
+      --danger-bg: #fee2e2;
+      --danger-text: #b91c1c;
+      --wa-green: #16a34a;
       --shadow: 0 16px 40px rgba(72, 22, 118, 0.12);
     }
 
@@ -34,14 +39,14 @@
       --border: #382054;
       --badge-ok-bg: #14532d;
       --badge-ok-text: #bbf7d0;
+      --badge-warn-bg: #451a03;
+      --badge-warn-text: #fde68a;
+      --danger-bg: #450a0a;
+      --danger-text: #fecaca;
       --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: 'Plus Jakarta Sans', sans-serif;
@@ -66,18 +71,14 @@
     }
 
     @media (min-width: 900px) {
-      body {
-        padding: 28px 24px 110px;
-      }
-      .app-shell {
-        max-width: 560px;
-      }
+      body { padding: 28px 24px 110px; }
+      .app-shell { max-width: 560px; }
     }
 
     .topbar {
       background: linear-gradient(120deg, var(--primary-2), var(--primary));
       color: #fff;
-      padding: 18px 20px;
+      padding: 16px 18px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -99,11 +100,7 @@
       place-items: center;
     }
 
-    .topbar-title {
-      font-weight: 800;
-      font-size: 18px;
-      letter-spacing: 0.2px;
-    }
+    .topbar-title { font-weight: 800; font-size: 18px; }
 
     .content {
       padding: 22px 18px 28px;
@@ -152,18 +149,8 @@
       50% { transform: rotateY(8deg) rotateX(-4deg) translateY(-6px); }
     }
 
-    .event-title {
-      text-align: center;
-      font-size: 26px;
-      font-weight: 800;
-    }
-
-    .event-msg {
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 14px;
-      line-height: 1.5;
-    }
+    .event-title { text-align: center; font-size: 26px; font-weight: 800; }
+    .event-msg { text-align: center; color: var(--text-muted); font-size: 14px; line-height: 1.5; }
 
     .card {
       background: var(--bg-soft);
@@ -175,11 +162,7 @@
       gap: 12px;
     }
 
-    .cake-row {
-      display: flex;
-      gap: 14px;
-      align-items: center;
-    }
+    .cake-row { display: flex; gap: 14px; align-items: center; }
 
     .cake-3d-box {
       width: 82px;
@@ -214,10 +197,7 @@
       animation: flicker 0.35s infinite alternate;
     }
 
-    .flame.extinguished {
-      opacity: 0;
-      animation: none;
-    }
+    .flame.extinguished { opacity: 0; animation: none; }
 
     @keyframes flicker {
       0% { transform: scale(1) rotate(-2deg); }
@@ -245,6 +225,11 @@
       width: fit-content;
     }
 
+    .status-pill.warn {
+      background: var(--badge-warn-bg);
+      color: var(--badge-warn-text);
+    }
+
     .countdown-grid {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -259,16 +244,8 @@
       padding: 8px 4px;
     }
 
-    .cd-num {
-      font-size: 18px;
-      font-weight: 800;
-      color: var(--primary);
-    }
-
-    .cd-lbl {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
+    .cd-num { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .cd-lbl { font-size: 11px; color: var(--text-muted); }
 
     .link-box {
       display: flex;
@@ -301,11 +278,7 @@
       color: var(--text-muted);
     }
 
-    .btn-row {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
+    .btn-row { display: flex; gap: 10px; flex-wrap: wrap; }
 
     .btn {
       border: none;
@@ -327,22 +300,62 @@
       width: 100%;
     }
 
-    .btn-dark {
-      background: #2b193d;
+    .btn-wa {
+      background: var(--wa-green);
       color: #fff;
-      flex: 1;
+      width: 100%;
     }
 
-    .btn-purple {
-      background: var(--primary);
-      color: #fff;
-      flex: 1;
-    }
+    .btn-dark { background: #2b193d; color: #fff; flex: 1; }
+    .btn-purple { background: var(--primary); color: #fff; flex: 1; }
 
     .btn-ghost {
       background: var(--bg-card);
       color: var(--text-main);
       border: 1px solid var(--border);
+    }
+
+    .btn-del {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+      border: none;
+      border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .guest-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .guest-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .guest-meta {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .partner-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-soft);
+      font-size: 13px;
     }
 
     .drawer-backdrop {
@@ -369,9 +382,7 @@
       box-shadow: 12px 0 32px rgba(0, 0, 0, 0.25);
     }
 
-    .drawer.open, .drawer-backdrop.open {
-      display: flex;
-    }
+    .drawer.open, .drawer-backdrop.open { display: flex; }
 
     .nav-item {
       width: 100%;
@@ -396,9 +407,7 @@
       padding: 16px;
     }
 
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-box {
       width: 100%;
@@ -414,13 +423,9 @@
       gap: 12px;
     }
 
-    label {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--text-muted);
-    }
+    label { font-size: 12px; font-weight: 700; color: var(--text-muted); }
 
-    input, textarea, select {
+    input, textarea {
       width: 100%;
       padding: 10px 12px;
       border-radius: 12px;
@@ -428,14 +433,6 @@
       background: var(--bg-soft);
       color: var(--text-main);
       font-family: inherit;
-    }
-
-    .guest-item, .partner-item {
-      padding: 10px 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--bg-soft);
-      font-size: 13px;
     }
 
     .toast {
@@ -450,6 +447,8 @@
       font-size: 13px;
       z-index: 120;
       display: none;
+      text-align: center;
+      max-width: 90vw;
     }
   </style>
 </head>
@@ -458,7 +457,10 @@
     <header class="topbar">
       <button class="icon-btn" id="btnMenu" aria-label="Menu">☰</button>
       <div class="topbar-title">Convite Real</div>
-      <button class="icon-btn" id="btnTheme" aria-label="Alternar tema">🌓</button>
+      <div style="display:flex;gap:8px;">
+        <button class="icon-btn" id="btnShareTop" aria-label="Compartilhar no WhatsApp" title="Compartilhar no WhatsApp">📲</button>
+        <button class="icon-btn" id="btnTheme" aria-label="Alternar tema" title="Alternar tema">🌓</button>
+      </div>
     </header>
 
     <main class="content">
@@ -484,7 +486,7 @@
           <div style="display:flex;flex-direction:column;gap:6px;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <strong id="candleLabel">VELA ACESA</strong>
-              <span class="status-pill" id="supabaseBadge">Conectado ao Supabase</span>
+              <span class="status-pill" id="supabaseBadge">Conectando ao Supabase...</span>
             </div>
             <div style="font-size:13px;color:var(--text-muted);" id="hoursRemainingText">Calculando tempo restante...</div>
           </div>
@@ -496,6 +498,8 @@
           <div class="cd-box"><div class="cd-num" id="cdMins">00</div><div class="cd-lbl">min</div></div>
           <div class="cd-box"><div class="cd-num" id="cdSecs">00</div><div class="cd-lbl">seg</div></div>
         </div>
+
+        <button class="btn btn-wa" id="btnShareWa">Compartilhar Convite no WhatsApp</button>
       </section>
 
       <section class="card">
@@ -524,7 +528,10 @@
       </section>
 
       <section class="card">
-        <strong id="guestCounterTitle">Convidados — 0 confirmados</strong>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+          <strong id="guestCounterTitle">Convidados — 0 confirmados</strong>
+          <button class="btn btn-ghost" style="padding:6px 10px;font-size:12px;" id="btnRefreshGuests">Atualizar</button>
+        </div>
         <p style="font-size:13px;color:var(--text-muted);" id="guestEmptyNote">Nenhum convidado confirmado ainda.</p>
         <div id="guestPreviewList" style="display:flex;flex-direction:column;gap:8px;"></div>
         <button class="btn btn-primary" id="btnOpenRsvp">Confirmar Presença</button>
@@ -540,14 +547,14 @@
     <button class="nav-item" data-modal="guestsModal">Lista de Convidados</button>
     <button class="nav-item" data-modal="raffleModal">Sorteio Virtual</button>
     <button class="nav-item" data-modal="partnersModal">Parceiros</button>
-    <button class="nav-item" id="btnBackupJson">Backup JSON / CSV</button>
+    <button class="nav-item" id="btnShareDrawer">Compartilhar no WhatsApp</button>
+    <button class="nav-item" id="btnBackupJson">Backup JSON</button>
     <label class="nav-item" style="text-align:center;">
       Restaurar JSON
       <input type="file" id="restoreFileInput" accept=".json,application/json" style="display:none;" />
     </label>
   </aside>
 
-  <!-- Modal RSVP -->
   <div class="modal-backdrop" id="rsvpModal">
     <div class="modal-box">
       <h3>Confirmar Presença</h3>
@@ -559,6 +566,13 @@
       <input type="number" id="rsvpAge" placeholder="Ex.: 7" />
       <label>Acompanhantes / Observação</label>
       <input type="text" id="rsvpNote" placeholder="Ex.: Vou com 1 acompanhante" />
+
+      <div id="rsvpSuccessBox" class="card" style="display:none;">
+        <strong>Presença confirmada com sucesso!</strong>
+        <p style="font-size:13px;color:var(--text-muted);">Deseja avisar a pessoa organizadora agora mesmo pelo WhatsApp?</p>
+        <a class="btn btn-wa" id="btnNotifyOrganizerWa" href="#" target="_blank" rel="noopener noreferrer">Avisar no WhatsApp do Organizador</a>
+      </div>
+
       <div class="btn-row">
         <button class="btn btn-primary" id="btnSaveRsvp">Enviar Confirmação</button>
         <button class="btn btn-ghost" data-close="rsvpModal">Fechar</button>
@@ -566,7 +580,6 @@
     </div>
   </div>
 
-  <!-- Modal Editar Convite -->
   <div class="modal-backdrop" id="editModal">
     <div class="modal-box">
       <h3>Editar Convite</h3>
@@ -576,7 +589,9 @@
       <input type="text" id="editTitle" />
       <label>Mensagem do convite</label>
       <textarea id="editMsg" rows="3"></textarea>
-      <label>Data e horário (ISO, padrão 31/12 às 19:00)</label>
+      <label>WhatsApp do organizador (com DDI e DDD, ex.: 5561999999999)</label>
+      <input type="tel" id="editOrganizerWa" placeholder="Ex.: 5561999999999" />
+      <label>Data e horário (padrão 31/12 às 19:00)</label>
       <input type="datetime-local" id="editDate" />
       <label>Local / Endereço</label>
       <input type="text" id="editPlace" />
@@ -596,16 +611,17 @@
     </div>
   </div>
 
-  <!-- Modal Convidados -->
   <div class="modal-backdrop" id="guestsModal">
     <div class="modal-box">
-      <h3>Lista de Convidados</h3>
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Lista de Convidados</h3>
+        <button class="btn btn-ghost" style="padding:6px 10px;font-size:12px;" id="btnModalRefresh">Atualizar</button>
+      </div>
       <div id="fullGuestsList" style="display:flex;flex-direction:column;gap:8px;"></div>
       <button class="btn btn-ghost" data-close="guestsModal">Fechar</button>
     </div>
   </div>
 
-  <!-- Modal Sorteio -->
   <div class="modal-backdrop" id="raffleModal">
     <div class="modal-box">
       <h3>Sorteio Virtual</h3>
@@ -618,7 +634,6 @@
     </div>
   </div>
 
-  <!-- Modal Parceiros -->
   <div class="modal-backdrop" id="partnersModal">
     <div class="modal-box">
       <h3>Parceiros do Evento</h3>
@@ -641,6 +656,7 @@
   <script>
     const SUPABASE_URL = "https://hxpgussobnarkjlrablu.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_sDZ-TWIPl7BySGb78RHnoA_K-4MbOBU";
+    const PUBLIC_APP_URL = "https://newcinechat-bot.github.io/convite-real/";
 
     const DEFAULT_STATE = {
       invite: {
@@ -653,7 +669,8 @@
         lat: -15.743165,
         lng: -47.695735,
         mapsUrl: "https://maps.app.goo.gl/ANvY2ZqTxUsQpm2E8",
-        photoUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80"
+        photoUrl: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80",
+        organizerWhatsapp: ""
       },
       guests: [],
       partners: [
@@ -667,7 +684,7 @@
 
     function loadLocalState() {
       try {
-        const raw = localStorage.getItem("convite_real_state_v1");
+        const raw = localStorage.getItem("convite_real_state_v2");
         if (!raw) return structuredClone(DEFAULT_STATE);
         const parsed = JSON.parse(raw);
         return {
@@ -681,7 +698,7 @@
     }
 
     function saveLocalState() {
-      localStorage.setItem("convite_real_state_v1", JSON.stringify(state));
+      localStorage.setItem("convite_real_state_v2", JSON.stringify(state));
     }
 
     function showToast(msg) {
@@ -689,7 +706,13 @@
       el.textContent = msg;
       el.style.display = "block";
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => { el.style.display = "none"; }, 2600);
+      showToast._t = setTimeout(() => { el.style.display = "none"; }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
     }
 
     async function sbFetch(path, options = {}) {
@@ -700,12 +723,15 @@
         ...(options.headers || {})
       };
       const res = await fetch(`${SUPABASE_URL}/rest/v1/${path}`, { ...options, headers });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      if (!res.ok) {
+        const errText = await res.text().catch(() => "");
+        throw new Error(`HTTP ${res.status}: ${errText}`);
+      }
       const text = await res.text();
       return text ? JSON.parse(text) : null;
     }
 
-    async function syncFromSupabase() {
+    async function syncFromSupabase(silent = true) {
       const badge = document.getElementById("supabaseBadge");
       try {
         const [invRows, guestRows] = await Promise.all([
@@ -713,17 +739,35 @@
           sbFetch("convidados?select=*&order=created_at.asc")
         ]);
         if (Array.isArray(invRows) && invRows[0]) {
-          state.invite = { ...state.invite, ...invRows[0] };
+          const r = invRows[0];
+          state.invite = {
+            ...state.invite,
+            id: r.id || state.invite.id,
+            name: r.name || state.invite.name,
+            title: r.title || state.invite.title,
+            message: r.message || state.invite.message,
+            eventIso: r.event_iso || r.eventIso || state.invite.eventIso,
+            placeText: r.place_text || r.placeText || state.invite.placeText,
+            lat: r.lat ?? state.invite.lat,
+            lng: r.lng ?? state.invite.lng,
+            mapsUrl: r.maps_url || r.mapsUrl || state.invite.mapsUrl,
+            photoUrl: r.photo_url || r.photoUrl || state.invite.photoUrl,
+            organizerWhatsapp: r.organizer_whatsapp || r.organizerWhatsapp || state.invite.organizerWhatsapp
+          };
         }
         if (Array.isArray(guestRows)) {
           state.guests = guestRows;
         }
         saveLocalState();
         renderAll();
+        badge.classList.remove("warn");
         badge.textContent = "Conectado ao Supabase";
-      } catch {
+        if (!silent) showToast("Lista sincronizada com o Supabase!");
+      } catch (err) {
+        badge.classList.add("warn");
         badge.textContent = "Conectado ao Supabase (Local)";
         renderAll();
+        if (!silent) showToast("Aviso: rode o SQL no Supabase para sincronizar.");
       }
     }
 
@@ -743,24 +787,67 @@
             lat: Number(state.invite.lat),
             lng: Number(state.invite.lng),
             maps_url: state.invite.mapsUrl,
-            photo_url: state.invite.photoUrl
+            photo_url: state.invite.photoUrl,
+            organizer_whatsapp: state.invite.organizerWhatsapp
           }])
         });
-      } catch {
-        // Mantido em cache local caso tabela use nomes diferentes
+      } catch (err) {
+        showToast("Salvo localmente (rode o SQL no Supabase para nuvem).");
       }
     }
 
     async function pushGuestToSupabase(guest) {
       try {
-        await sbFetch("convidados", {
+        const inserted = await sbFetch("convidados", {
           method: "POST",
-          headers: { "Prefer": "return=minimal" },
-          body: JSON.stringify(guest)
+          headers: { "Prefer": "return=representation" },
+          body: JSON.stringify([{
+            name: guest.name,
+            phone: guest.phone,
+            age: guest.age,
+            note: guest.note
+          }])
         });
-      } catch {
-        // Mantido em cache local
+        if (Array.isArray(inserted) && inserted[0]) {
+          return inserted[0];
+        }
+      } catch (err) {
+        showToast("Salvo só neste aparelho! Rode o SQL no Supabase.");
       }
+      return guest;
+    }
+
+    async function deleteGuest(index) {
+      const target = state.guests[index];
+      if (!target) return;
+      if (!confirm(`Remover "${target.name}" da lista de confirmados?`)) return;
+
+      state.guests.splice(index, 1);
+      saveLocalState();
+      renderGuests();
+
+      try {
+        if (target.id) {
+          await sbFetch(`convidados?id=eq.${encodeURIComponent(target.id)}`, {
+            method: "DELETE",
+            headers: { "Prefer": "return=minimal" }
+          });
+        } else if (target.name) {
+          await sbFetch(`convidados?name=eq.${encodeURIComponent(target.name)}`, {
+            method: "DELETE",
+            headers: { "Prefer": "return=minimal" }
+          });
+        }
+        showToast("Convidado removido da lista!");
+      } catch {
+        showToast("Removido localmente.");
+      }
+    }
+
+    function shareInviteOnWhatsApp() {
+      const inv = state.invite;
+      const text = `🎉 *Convite Real — ${inv.title} de ${inv.name}*\n\n${inv.message}\n\n📅 *Data:* ${document.getElementById("displayDate").textContent}\n📍 *Local:* ${inv.placeText}\n\n👉 Confirme sua presença aqui:\n${PUBLIC_APP_URL}`;
+      window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank", "noopener,noreferrer");
     }
 
     function renderMap() {
@@ -785,9 +872,7 @@
             attribution: "&copy; OpenStreetMap"
           });
           carto.on("tileerror", () => {
-            if (!mapInstance.hasLayer(osm)) {
-              osm.addTo(mapInstance);
-            }
+            if (!mapInstance.hasLayer(osm)) osm.addTo(mapInstance);
           });
           carto.addTo(mapInstance);
           mapMarker = L.marker([lat, lng]).addTo(mapInstance);
@@ -814,17 +899,32 @@
 
       if (count === 0) {
         emptyNote.style.display = "block";
-        full.innerHTML = `<div class="guest-item">Nenhum convidado confirmado ainda.</div>`;
+        full.innerHTML = `<div class="guest-item"><span>Nenhum convidado confirmado ainda.</span></div>`;
         return;
       }
       emptyNote.style.display = "none";
 
-      state.guests.forEach((g) => {
-        const ageText = g.age ? ` • ${g.age} anos` : "";
-        const noteText = g.note ? ` — ${g.note}` : "";
-        const itemHtml = `<div class="guest-item"><strong>${g.name}</strong>${ageText}${noteText}</div>`;
-        preview.insertAdjacentHTML("beforeend", itemHtml);
-        full.insertAdjacentHTML("beforeend", itemHtml);
+      state.guests.forEach((g, idx) => {
+        const ageText = g.age ? ` • ${escapeHtml(g.age)} anos` : "";
+        const noteText = g.note ? ` • ${escapeHtml(g.note)}` : "";
+        const phoneDigits = (g.phone || "").replace(/\D/g, "");
+        const phoneHint = phoneDigits ? `Tel: ***${phoneDigits.slice(-3)}` : "";
+
+        const rowHtml = `
+          <div class="guest-item">
+            <div class="guest-info">
+              <strong>${escapeHtml(g.name)}</strong>
+              <span class="guest-meta">${phoneHint}${ageText}${noteText}</span>
+            </div>
+            <button class="btn-del" data-del-guest="${idx}" title="Remover convidado">Apagar</button>
+          </div>
+        `;
+        preview.insertAdjacentHTML("beforeend", rowHtml);
+        full.insertAdjacentHTML("beforeend", rowHtml);
+      });
+
+      document.querySelectorAll("[data-del-guest]").forEach((btn) => {
+        btn.addEventListener("click", () => deleteGuest(Number(btn.getAttribute("data-del-guest"))));
       });
     }
 
@@ -833,10 +933,10 @@
       box.innerHTML = "";
       state.partners.forEach((p) => {
         const wa = p.whatsapp ? `<a href="https://wa.me/${p.whatsapp.replace(/\D/g, "")}" target="_blank" rel="noopener noreferrer">WhatsApp</a>` : "";
-        const web = p.web ? `<a href="${p.web}" target="_blank" rel="noopener noreferrer">Site</a>` : "";
+        const web = p.web ? `<a href="${escapeHtml(p.web)}" target="_blank" rel="noopener noreferrer">Site</a>` : "";
         box.insertAdjacentHTML("beforeend", `
           <div class="partner-item">
-            <strong>${p.name}</strong>
+            <strong>${escapeHtml(p.name)}</strong>
             <div style="display:flex;gap:12px;margin-top:4px;font-size:12px;">${wa}${web}</div>
           </div>
         `);
@@ -898,10 +998,14 @@
     }
 
     function openModal(id) {
+      if (id === "rsvpModal") {
+        document.getElementById("rsvpSuccessBox").style.display = "none";
+      }
       if (id === "editModal") {
         document.getElementById("editName").value = state.invite.name;
         document.getElementById("editTitle").value = state.invite.title;
         document.getElementById("editMsg").value = state.invite.message;
+        document.getElementById("editOrganizerWa").value = state.invite.organizerWhatsapp || "";
         document.getElementById("editDate").value = (state.invite.eventIso || "2026-12-31T19:00").slice(0, 16);
         document.getElementById("editPlace").value = state.invite.placeText;
         document.getElementById("editLat").value = state.invite.lat;
@@ -944,6 +1048,15 @@
       document.body.classList.toggle("dark");
     });
 
+    document.getElementById("btnShareWa").addEventListener("click", shareInviteOnWhatsApp);
+    document.getElementById("btnShareTop").addEventListener("click", shareInviteOnWhatsApp);
+    document.getElementById("btnShareDrawer").addEventListener("click", () => {
+      closeDrawer();
+      shareInviteOnWhatsApp();
+    });
+
+    document.getElementById("btnRefreshGuests").addEventListener("click", () => syncFromSupabase(false));
+    document.getElementById("btnModalRefresh").addEventListener("click", () => syncFromSupabase(false));
     document.getElementById("btnOpenRsvp").addEventListener("click", () => openModal("rsvpModal"));
 
     document.getElementById("btnSaveRsvp").addEventListener("click", async () => {
@@ -953,17 +1066,25 @@
       const age = document.getElementById("rsvpAge").value.trim();
       const note = document.getElementById("rsvpNote").value.trim();
 
-      const guest = { name, phone, age, note, created_at: new Date().toISOString() };
-      state.guests.push(guest);
+      const draftGuest = { name, phone, age, note, created_at: new Date().toISOString() };
+      const savedGuest = await pushGuestToSupabase(draftGuest);
+      state.guests.push(savedGuest);
       saveLocalState();
       renderGuests();
-      await pushGuestToSupabase(guest);
 
+      const orgWa = (state.invite.organizerWhatsapp || "").replace(/\D/g, "");
+      const notifyMsg = `✅ *Confirmação de Presença — Convite Real*\n\n*Nome:* ${name}${age ? `\n*Idade:* ${age}` : ""}${phone ? `\n*Telefone:* ${phone}` : ""}${note ? `\n*Obs.:* ${note}` : ""}`;
+      const notifyLink = document.getElementById("btnNotifyOrganizerWa");
+      notifyLink.href = orgWa
+        ? `https://wa.me/${orgWa}?text=${encodeURIComponent(notifyMsg)}`
+        : `https://wa.me/?text=${encodeURIComponent(notifyMsg)}`;
+
+      document.getElementById("rsvpSuccessBox").style.display = "flex";
       document.getElementById("rsvpName").value = "";
       document.getElementById("rsvpPhone").value = "";
       document.getElementById("rsvpAge").value = "";
       document.getElementById("rsvpNote").value = "";
-      closeModal("rsvpModal");
+
       showToast("Presença confirmada!");
       if (typeof confetti === "function") {
         confetti({ particleCount: 90, spread: 70, origin: { y: 0.65 } });
@@ -984,6 +1105,7 @@
       state.invite.name = document.getElementById("editName").value.trim() || state.invite.name;
       state.invite.title = document.getElementById("editTitle").value.trim() || state.invite.title;
       state.invite.message = document.getElementById("editMsg").value.trim() || state.invite.message;
+      state.invite.organizerWhatsapp = document.getElementById("editOrganizerWa").value.trim();
       const dtVal = document.getElementById("editDate").value;
       if (dtVal) state.invite.eventIso = dtVal;
       state.invite.placeText = document.getElementById("editPlace").value.trim() || state.invite.placeText;
@@ -1023,9 +1145,9 @@
       const digits = (winner.phone || "000").replace(/\D/g, "").slice(-3).padStart(3, "0");
       const gift = document.getElementById("raffleGift").value.trim() || "Mimo surpresa";
       box.innerHTML = `
-        <div><strong>Sorteado:</strong> ${winner.name}</div>
+        <div><strong>Sorteado:</strong> ${escapeHtml(winner.name)}</div>
         <div><strong>Final do telefone:</strong> ***${digits}</div>
-        <div><strong>Mimo surpresa:</strong> ${gift}</div>
+        <div><strong>Mimo surpresa:</strong> ${escapeHtml(gift)}</div>
       `;
     });
 
@@ -1081,7 +1203,8 @@
     renderAll();
     updateCountdown();
     setInterval(updateCountdown, 1000);
-    syncFromSupabase();
+    syncFromSupabase(true);
+    setInterval(() => syncFromSupabase(true), 8000);
   </script>
 </body>
 </html>
