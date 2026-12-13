@@ -6,29 +6,37 @@
   <title>Convite Real • Silvia Helena</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Pacifico&family=Playfair+Display:ital,wght@0,700;1,700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Cormorant+Garamond:ital,wght@0,700;1,700&family=Dancing+Script:wght@700&family=Great+Vibes&family=Montserrat:wght@400;600;700;800&family=Pacifico&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <style>
     :root {
-      --primary: #8e24aa;
-      --primary-dark: #5c007a;
-      --accent: #ec407a;
-      --bg-grad: linear-gradient(135deg, #fce4ec 0%, #f3e5f5 50%, #ede7f6 100%);
-      --card-bg: #ffffff;
-      --text-main: #2d1b36;
-      --text-muted: #6d597a;
-      --border: #e9d8fd;
-      --shadow: 0 14px 35px rgba(92, 0, 122, 0.12);
+      --magenta: #d81b60;
+      --purple: #6a1b9a;
+      --gold: #f5b041;
+      --bg-mesh:
+        radial-gradient(circle at 12% 10%, rgba(216, 27, 96, 0.14), transparent 42%),
+        radial-gradient(circle at 88% 18%, rgba(106, 27, 154, 0.16), transparent 45%),
+        linear-gradient(160deg, #fff5f8 0%, #f7effc 52%, #efe8fa 100%);
+      --surface: #ffffff;
+      --surface-soft: #fcf8ff;
+      --ink: #24122e;
+      --muted: #695478;
+      --line: rgba(106, 27, 154, 0.14);
+      --glow: 0 20px 45px rgba(74, 14, 110, 0.16);
       --name-font: 'Great Vibes', cursive;
     }
 
     body.dark {
-      --bg-grad: linear-gradient(135deg, #160c1f 0%, #21112e 50%, #140d24 100%);
-      --card-bg: #231430;
-      --text-main: #f8f0fc;
-      --text-muted: #c8b6d6;
-      --border: #3d2452;
-      --shadow: 0 14px 35px rgba(0, 0, 0, 0.45);
+      --bg-mesh:
+        radial-gradient(circle at 15% 12%, rgba(233, 30, 99, 0.2), transparent 40%),
+        radial-gradient(circle at 85% 20%, rgba(156, 39, 176, 0.22), transparent 45%),
+        linear-gradient(160deg, #110818 0%, #1b0d26 55%, #12091c 100%);
+      --surface: #1f112b;
+      --surface-soft: #291638;
+      --ink: #faf2ff;
+      --muted: #c5b1d4;
+      --line: rgba(244, 143, 177, 0.18);
+      --glow: 0 22px 50px rgba(0, 0, 0, 0.55);
     }
 
     * {
@@ -39,451 +47,444 @@
     }
 
     body {
-      background: var(--bg-grad);
-      color: var(--text-main);
+      background: var(--bg-mesh);
+      color: var(--ink);
       min-height: 100vh;
-      padding: 16px 12px 96px;
+      padding: 18px 12px 98px;
       display: flex;
       justify-content: center;
-      transition: background 0.25s ease, color 0.25s ease;
+      transition: background 0.3s ease, color 0.3s ease;
     }
 
-    .app-shell {
+    .frame {
       width: 100%;
-      max-width: 500px;
-      background: var(--card-bg);
-      border-radius: 28px;
-      box-shadow: var(--shadow);
+      max-width: 490px;
+      background: var(--surface);
+      border-radius: 30px;
+      box-shadow: var(--glow);
+      border: 1px solid var(--line);
       overflow: hidden;
-      border: 1px solid var(--border);
       position: relative;
     }
 
-    .topbar {
-      background: linear-gradient(135deg, var(--primary), var(--accent));
-      color: #fff;
+    .header-bar {
+      background: linear-gradient(105deg, var(--purple) 0%, var(--magenta) 100%);
       padding: 14px 18px;
+      color: #fff;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.2);
     }
 
-    .topbar-title {
-      font-weight: 700;
-      font-size: 1rem;
-      letter-spacing: 0.4px;
+    .header-brand {
+      font-weight: 800;
+      font-size: 0.98rem;
+      letter-spacing: 0.5px;
     }
 
-    .icon-btn {
-      background: rgba(255, 255, 255, 0.2);
-      border: none;
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      height: 36px;
+      min-width: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(6px);
       color: #fff;
-      width: 38px;
-      height: 38px;
-      border-radius: 12px;
-      font-size: 1.15rem;
+      font-weight: 700;
+      font-size: 0.8rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      gap: 5px;
       transition: transform 0.15s ease, background 0.2s ease;
     }
 
-    .icon-btn:hover {
-      background: rgba(255, 255, 255, 0.32);
-      transform: scale(1.04);
+    .pill-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+      transform: translateY(-1px);
     }
 
-    .hero {
+    .hero-stage {
+      padding: 28px 20px 18px;
       text-align: center;
-      padding: 26px 20px 16px;
-      position: relative;
+      background: linear-gradient(180deg, rgba(216, 27, 96, 0.05) 0%, transparent 100%);
     }
 
-    .honoree-name {
+    .hero-name {
       font-family: var(--name-font);
-      font-size: 3.2rem;
-      line-height: 1.15;
-      color: var(--primary);
-      margin-bottom: 14px;
-      word-break: break-word;
-      text-shadow: 0 2px 10px rgba(142, 36, 170, 0.15);
+      font-size: 3.35rem;
+      line-height: 1.12;
+      background: linear-gradient(135deg, var(--purple), var(--magenta));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      margin-bottom: 16px;
+      filter: drop-shadow(0 6px 14px rgba(106, 27, 154, 0.16));
     }
 
-    body.dark .honoree-name {
-      color: #f48fb1;
+    body.dark .hero-name {
+      background: linear-gradient(135deg, #f48fb1, #ce93d8);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
     }
 
-    .avatar-ring {
-      width: 146px;
-      height: 146px;
+    .portrait-halo {
+      width: 152px;
+      height: 152px;
       margin: 0 auto 16px;
       border-radius: 50%;
-      padding: 5px;
-      background: linear-gradient(135deg, var(--accent), var(--primary));
-      box-shadow: 0 10px 25px rgba(142, 36, 170, 0.25);
+      padding: 4px;
+      background: linear-gradient(135deg, var(--gold), var(--magenta), var(--purple));
+      box-shadow: 0 12px 28px rgba(106, 27, 154, 0.24);
     }
 
-    .avatar-ring img {
+    .portrait-halo img {
       width: 100%;
       height: 100%;
       object-fit: cover;
       border-radius: 50%;
       display: block;
-      background: #eee;
+      border: 3px solid var(--surface);
     }
 
-    .event-title {
+    .hero-title {
       font-size: 1.55rem;
       font-weight: 800;
       margin-bottom: 8px;
     }
 
-    .event-msg {
-      font-size: 0.93rem;
-      color: var(--text-muted);
-      line-height: 1.55;
-      max-width: 410px;
+    .hero-copy {
+      font-size: 0.92rem;
+      line-height: 1.58;
+      color: var(--muted);
+      max-width: 400px;
       margin: 0 auto;
     }
 
-    .section-card {
+    .card-panel {
       margin: 14px 16px;
       padding: 16px;
-      border-radius: 20px;
-      border: 1px solid var(--border);
-      background: rgba(142, 36, 170, 0.03);
+      border-radius: 22px;
+      background: var(--surface-soft);
+      border: 1px solid var(--line);
     }
 
-    body.dark .section-card {
-      background: rgba(255, 255, 255, 0.03);
-    }
-
-    .candle-row {
+    /* Vela artística realista com chama e pedestal */
+    .candle-stage {
       display: flex;
       align-items: center;
       gap: 14px;
       margin-bottom: 14px;
     }
 
-    .candle-box {
-      width: 56px;
-      height: 68px;
-      border-radius: 16px;
-      background: linear-gradient(180deg, #fff3e0, #ffe0b2);
+    .art-candle {
+      width: 62px;
+      height: 78px;
+      border-radius: 18px;
+      background: linear-gradient(180deg, #fff8eb 0%, #ffe6c7 100%);
+      border: 1px solid rgba(245, 176, 65, 0.45);
       display: flex;
       flex-direction: column;
       align-items: center;
-      justify-content: center;
+      justify-content: flex-end;
+      padding-bottom: 8px;
       cursor: pointer;
       user-select: none;
-      box-shadow: inset 0 0 12px rgba(255, 152, 0, 0.25);
+      position: relative;
+      box-shadow: 0 8px 20px rgba(245, 158, 11, 0.18);
     }
 
-    .flame {
-      font-size: 1.35rem;
-      animation: flicker 1.1s infinite alternate;
-      transition: opacity 0.3s ease;
+    .flame-orb {
+      width: 16px;
+      height: 24px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: radial-gradient(circle at 50% 70%, #fff 15%, #ffd54f 50%, #ff6d00 100%);
+      box-shadow: 0 0 16px 5px rgba(255, 171, 0, 0.7);
+      animation: flamePulse 0.9s infinite alternate ease-in-out;
+      margin-bottom: 2px;
     }
 
-    .flame.out {
-      opacity: 0.15;
+    .flame-orb.off {
+      opacity: 0.12;
+      box-shadow: none;
       animation: none;
     }
 
-    @keyframes flicker {
-      0% { transform: scale(0.95) rotate(-3deg); }
-      100% { transform: scale(1.1) rotate(3deg); }
+    @keyframes flamePulse {
+      0% { transform: scale(0.92) rotate(-2deg); }
+      100% { transform: scale(1.12) rotate(3deg); }
     }
 
-    .status-row {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 8px;
-      margin-bottom: 4px;
+    .wax-column {
+      width: 18px;
+      height: 26px;
+      border-radius: 6px 6px 3px 3px;
+      background: linear-gradient(90deg, #fce4ec, #f8bbd0, #ec407a);
+      border: 1px solid rgba(216, 27, 96, 0.35);
     }
 
-    .badge {
+    .wax-base {
+      width: 30px;
+      height: 6px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #8d6e63, #d7ccc8, #8d6e63);
+      margin-top: 2px;
+    }
+
+    .badge-pill {
       display: inline-flex;
       align-items: center;
-      gap: 5px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
+      font-size: 0.7rem;
+      font-weight: 800;
     }
 
-    .badge-online {
+    .badge-ok {
       background: #dcfce7;
       color: #166534;
     }
 
-    .badge-local {
+    .badge-warn {
       background: #fef3c7;
       color: #92400e;
     }
 
-    .badge-admin {
-      background: #f3e8ff;
-      color: #6b21a8;
-    }
-
-    .countdown-grid {
+    .timer-row {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
 
-    .cd-box {
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
+    .timer-cell {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 15px;
       padding: 10px 4px;
       text-align: center;
     }
 
-    .cd-num {
+    .timer-cell strong {
+      display: block;
       font-size: 1.25rem;
       font-weight: 800;
-      color: var(--primary);
-      display: block;
+      color: var(--magenta);
     }
 
-    body.dark .cd-num {
+    body.dark .timer-cell strong {
       color: #f48fb1;
     }
 
-    .cd-lbl {
-      font-size: 0.7rem;
-      color: var(--text-muted);
+    .timer-cell span {
+      font-size: 0.68rem;
+      font-weight: 700;
+      color: var(--muted);
       text-transform: uppercase;
-      font-weight: 600;
     }
 
-    .btn {
+    .action-btn {
       width: 100%;
       padding: 13px 16px;
       border: none;
-      border-radius: 14px;
-      font-weight: 700;
-      font-size: 0.92rem;
+      border-radius: 15px;
+      font-weight: 800;
+      font-size: 0.9rem;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: transform 0.15s ease, opacity 0.2s ease;
+      transition: transform 0.15s ease, box-shadow 0.2s ease;
     }
 
-    .btn:hover {
+    .action-btn:hover {
       transform: translateY(-1px);
-      opacity: 0.95;
     }
 
-    .btn-primary {
-      background: linear-gradient(135deg, var(--primary), var(--accent));
+    .btn-vibrant {
+      background: linear-gradient(100deg, var(--purple), var(--magenta));
       color: #fff;
+      box-shadow: 0 10px 22px rgba(216, 27, 96, 0.3);
     }
 
-    .btn-whatsapp {
-      background: #16a34a;
+    .btn-whats {
+      background: linear-gradient(100deg, #15803d, #22c55e);
       color: #fff;
+      box-shadow: 0 8px 20px rgba(22, 163, 74, 0.25);
     }
 
-    .btn-ghost {
-      background: transparent;
-      border: 1px solid var(--border);
-      color: var(--text-main);
+    .btn-outline {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line);
     }
 
-    .btn-danger {
+    .btn-del {
       background: #fee2e2;
       color: #b91c1c;
-      padding: 6px 10px;
-      font-size: 0.75rem;
-      width: auto;
+      border: none;
       border-radius: 10px;
+      padding: 6px 10px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .map-box {
+    .map-frame {
       height: 185px;
       border-radius: 16px;
       overflow: hidden;
       margin: 12px 0;
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       z-index: 1;
     }
 
-    .link-copy-row {
+    .copy-strip {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
-      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 13px;
       padding: 8px 10px;
-      margin-top: 8px;
     }
 
-    .link-copy-row span {
+    .copy-strip span {
       font-size: 0.78rem;
-      color: var(--text-muted);
+      color: var(--muted);
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
 
-    .btn-mini {
-      background: var(--primary);
+    .chip-btn {
+      background: var(--purple);
       color: #fff;
       border: none;
       border-radius: 10px;
       padding: 7px 12px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
     }
 
-    .stats-bar {
-      display: flex;
-      justify-content: space-around;
+    .kpi-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
       text-align: center;
-      padding: 10px;
-      background: var(--card-bg);
-      border-radius: 14px;
-      border: 1px solid var(--border);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 15px;
+      padding: 10px 6px;
       margin-bottom: 12px;
     }
 
-    .stats-bar strong {
+    .kpi-strip strong {
       display: block;
-      font-size: 1.15rem;
-      color: var(--primary);
+      font-size: 1.12rem;
+      color: var(--purple);
     }
 
-    body.dark .stats-bar strong {
+    body.dark .kpi-strip strong {
       color: #f48fb1;
     }
 
-    .stats-bar span {
-      font-size: 0.72rem;
-      color: var(--text-muted);
+    .kpi-strip span {
+      font-size: 0.7rem;
+      color: var(--muted);
     }
 
-    .guest-item {
+    .guest-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
       border-radius: 14px;
-      background: var(--card-bg);
-      border: 1px solid var(--border);
+      padding: 10px 12px;
       margin-bottom: 8px;
     }
 
-    .guest-info strong {
+    .guest-row strong {
       display: block;
       font-size: 0.9rem;
     }
 
-    .guest-info small {
-      color: var(--text-muted);
+    .guest-row small {
+      color: var(--muted);
       font-size: 0.76rem;
     }
 
     /* Drawer lateral */
-    .drawer-backdrop {
+    .scrim {
       position: fixed;
       inset: 0;
-      background: rgba(15, 10, 25, 0.55);
+      background: rgba(16, 7, 24, 0.56);
       display: none;
       z-index: 900;
     }
 
-    .drawer-backdrop.open {
+    .scrim.open {
       display: block;
     }
 
-    .drawer {
+    .drawer-panel {
       position: fixed;
       top: 0;
       left: 0;
       bottom: 0;
-      width: 285px;
-      max-width: 84vw;
-      background: var(--card-bg);
+      width: 280px;
+      max-width: 85vw;
+      background: var(--surface);
       padding: 20px 16px;
       z-index: 950;
       transform: translateX(-105%);
       transition: transform 0.25s ease;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
       overflow-y: auto;
-      box-shadow: 8px 0 30px rgba(0, 0, 0, 0.25);
     }
 
-    .drawer.open {
+    .drawer-panel.open {
       transform: translateX(0);
     }
 
-    .drawer h2 {
-      font-size: 1.08rem;
-      margin-bottom: 6px;
-      color: var(--primary);
-    }
-
-    body.dark .drawer h2 {
-      color: #f48fb1;
-    }
-
-    .menu-item {
+    .nav-btn {
       width: 100%;
-      text-align: left;
       padding: 12px 14px;
-      border-radius: 13px;
-      border: 1px solid var(--border);
-      background: var(--card-bg);
-      color: var(--text-main);
-      font-weight: 600;
-      font-size: 0.88rem;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-weight: 700;
+      font-size: 0.86rem;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: space-between;
     }
 
-    .menu-item:hover {
-      border-color: var(--primary);
-    }
-
-    .admin-only {
-      display: none !important;
-    }
-
-    body.is-admin .admin-only {
-      display: flex !important;
-    }
-
-    body.is-admin .admin-only-block {
-      display: block !important;
-    }
-
-    .admin-only-block {
-      display: none !important;
-    }
-
     /* Modais */
-    .modal-backdrop {
+    .modal-layer {
       position: fixed;
       inset: 0;
-      background: rgba(15, 10, 25, 0.65);
+      background: rgba(16, 7, 24, 0.65);
       display: none;
       align-items: center;
       justify-content: center;
@@ -491,372 +492,318 @@
       z-index: 1000;
     }
 
-    .modal-backdrop.open {
+    .modal-layer.open {
       display: flex;
     }
 
-    .modal-box {
+    .modal-card {
       width: 100%;
-      max-width: 440px;
+      max-width: 430px;
       max-height: 88vh;
       overflow-y: auto;
-      background: var(--card-bg);
-      color: var(--text-main);
-      border-radius: 22px;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 24px;
       padding: 20px;
-      border: 1px solid var(--border);
+      border: 1px solid var(--line);
       display: flex;
       flex-direction: column;
       gap: 10px;
-      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
     }
 
-    .modal-box h3 {
-      font-size: 1.15rem;
-      color: var(--primary);
-      margin-bottom: 4px;
+    .modal-card h3 {
+      color: var(--purple);
+      font-size: 1.12rem;
     }
 
-    body.dark .modal-box h3 {
+    body.dark .modal-card h3 {
       color: #f48fb1;
     }
 
     label {
-      font-size: 0.78rem;
+      font-size: 0.77rem;
       font-weight: 700;
-      color: var(--text-muted);
-      margin-top: 2px;
+      color: var(--muted);
     }
 
     input, textarea, select {
       width: 100%;
-      padding: 11px 12px;
+      padding: 10px 12px;
       border-radius: 12px;
-      border: 1px solid var(--border);
-      background: var(--card-bg);
-      color: var(--text-main);
-      font-size: 0.9rem;
+      border: 1px solid var(--line);
+      background: var(--surface-soft);
+      color: var(--ink);
+      font-size: 0.88rem;
     }
 
-    .password-wrap {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .password-wrap input {
-      padding-right: 44px;
-    }
-
-    .toggle-pass {
-      position: absolute;
-      right: 10px;
-      background: none;
-      border: none;
-      cursor: pointer;
-      font-size: 1.1rem;
-      color: var(--text-muted);
-    }
-
-    .toast {
-      position: fixed;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%) translateY(90px);
-      background: #2d1b36;
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 999px;
-      font-size: 0.84rem;
-      font-weight: 600;
-      z-index: 1200;
-      transition: transform 0.25s ease;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
-      text-align: center;
-      max-width: 90vw;
-    }
-
-    .toast.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .floating-rsvp {
+    .dock-cta {
       position: fixed;
       bottom: 16px;
       left: 50%;
       transform: translateX(-50%);
       width: calc(100% - 24px);
-      max-width: 476px;
+      max-width: 466px;
       z-index: 800;
-      box-shadow: 0 10px 25px rgba(142, 36, 170, 0.35);
+    }
+
+    .toast-msg {
+      position: fixed;
+      bottom: 76px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #24122e;
+      color: #fff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      z-index: 1200;
+      transition: transform 0.25s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast-msg.show {
+      transform: translateX(-50%) translateY(0);
     }
   </style>
 </head>
 <body>
 
-  <div class="drawer-backdrop" id="drawerBackdrop"></div>
-  <aside class="drawer" id="sideDrawer">
-    <div style="display:flex;align-items:center;justify-content:space-between;">
-      <h2>Menu Convite Real</h2>
-      <span class="badge badge-admin admin-only" id="adminRoleBadge">Organizador</span>
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer-panel" id="drawerPanel">
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:4px;">
+      <strong style="color:var(--purple);font-size:1rem;">Convite Real</strong>
+      <span class="badge-pill badge-warn" id="drawerLockState">Bloqueado</span>
     </div>
 
-    <button class="menu-item" data-open="rsvpModal"><span>Confirmar Presença</span><span>✅</span></button>
-    <button class="menu-item" id="menuShareWhats"><span>Compartilhar no WhatsApp</span><span>📲</span></button>
-    <button class="menu-item" data-open="guestsModal"><span>Lista de Convidados</span><span>📋</span></button>
+    <button class="nav-btn" data-open="rsvpModal"><span>Confirmar Presença</span><span>✅</span></button>
+    <button class="nav-btn" id="drawerShareBtn"><span>Compartilhar no WhatsApp</span><span>📲</span></button>
+    <button class="nav-btn" id="drawerMapBtn"><span>Abrir Mapa</span><span>🗺️</span></button>
 
-    <!-- Funções trancadas: visíveis apenas após login do organizador -->
-    <button class="menu-item admin-only" data-open="editModal"><span>Editar Convite & Fonte</span><span>✏️</span></button>
-    <button class="menu-item admin-only" data-open="raffleModal"><span>Sorteio Virtual</span><span>🎁</span></button>
-    <button class="menu-item admin-only" data-open="partnersModal"><span>Parceiros</span><span>🤝</span></button>
-    <button class="menu-item admin-only" id="btnExportJson"><span>Backup JSON</span><span>💾</span></button>
-    <button class="menu-item admin-only" id="btnImportJson"><span>Restaurar JSON</span><span>📂</span></button>
-    <input type="file" id="jsonFileInput" accept=".json" style="display:none;" />
+    <hr style="border:none;border-top:1px solid var(--line);margin:4px 0;" />
 
-    <hr style="border:none;border-top:1px solid var(--border);margin:6px 0;" />
+    <button class="nav-btn" data-protected="editModal"><span>Editar Convite & Fonte</span><span class="lock-icon">🔒</span></button>
+    <button class="nav-btn" data-protected="guestsModal"><span>Lista de Convidados</span><span class="lock-icon">🔒</span></button>
+    <button class="nav-btn" data-protected="raffleModal"><span>Sorteio Virtual</span><span class="lock-icon">🔒</span></button>
+    <button class="nav-btn" data-protected="partnersModal"><span>Parceiros</span><span class="lock-icon">🔒</span></button>
 
-    <button class="menu-item" id="btnOrganizerLoginOpen">
-      <span id="organizerLoginLabel">Área do Organizador</span>
-      <span id="organizerLoginIcon">🔒</span>
-    </button>
-    <button class="menu-item admin-only" id="btnOrganizerLogout" style="color:#b91c1c;">
-      <span>Sair do Modo Organizador</span>
-      <span>🚪</span>
+    <button class="nav-btn" id="drawerTogglePin" style="margin-top:6px;">
+      <span id="pinActionText">Destravar Organizador</span>
+      <span>🔑</span>
     </button>
   </aside>
 
-  <main class="app-shell">
-    <header class="topbar">
-      <button class="icon-btn" id="btnOpenDrawer" title="Menu">☰</button>
-      <span class="topbar-title">Convite Real</span>
-      <div style="display:flex;gap:6px;">
-        <button class="icon-btn" id="btnQuickAdmin" title="Acesso Organizador">🔒</button>
-        <button class="icon-btn" id="btnThemeToggle" title="Alternar Tema">🌗</button>
+  <main class="frame">
+    <header class="header-bar">
+      <button class="pill-btn" id="btnOpenMenu" title="Menu">☰</button>
+      <span class="header-brand">Convite Real</span>
+      <div class="header-actions">
+        <button class="pill-btn" id="btnTopLock" title="Destravar/Bloquear Organizador">🔒</button>
+        <button class="pill-btn" id="btnTheme" title="Alternar Tema">🌗</button>
       </div>
     </header>
 
-    <section class="hero">
-      <h1 class="honoree-name" id="displayHonoreeName">Silvia Helena</h1>
-      <div class="avatar-ring">
-        <img id="displayPhoto" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Foto do Evento" />
+    <section class="hero-stage">
+      <h1 class="hero-name" id="viewName">Silvia Helena</h1>
+      <div class="portrait-halo">
+        <img id="viewPhoto" src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=600&q=80" alt="Foto do Evento" />
       </div>
-      <h2 class="event-title" id="displayTitle">Aniversário</h2>
-      <p class="event-msg" id="displayMessage">Venha celebrar comigo esse dia tão especial! Sua presença é o melhor presente!</p>
+      <h2 class="hero-title" id="viewTitle">Aniversário</h2>
+      <p class="hero-copy" id="viewMessage">Venha celebrar comigo esse dia tão especial! Sua presença é o melhor presente!</p>
     </section>
 
-    <section class="section-card">
-      <div class="candle-row">
-        <div class="candle-box" id="candleBox" title="Toque para acender ou soprar a vela">
-          <span class="flame" id="candleFlame">🔥</span>
-          <span style="font-size:1.35rem;">🕯️</span>
+    <section class="card-panel">
+      <div class="candle-stage">
+        <div class="art-candle" id="candleTrigger" title="Toque para acender ou apagar a vela">
+          <div class="flame-orb" id="flameOrb"></div>
+          <div class="wax-column"></div>
+          <div class="wax-base"></div>
         </div>
         <div>
-          <div class="status-row">
-            <strong id="candleTitle" style="font-size:0.9rem;">VELA ACESA</strong>
-            <span class="badge badge-local" id="syncBadge">Conectando...</span>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+            <strong id="candleHeading" style="font-size:0.92rem;">VELA ACESA</strong>
+            <span class="badge-pill badge-warn" id="cloudBadge">Conectando...</span>
           </div>
-          <p id="candleSub" style="font-size:0.8rem;color:var(--text-muted);">Faltam -- horas para a vela apagar</p>
+          <p id="candleCountdownText" style="font-size:0.8rem;color:var(--muted);">Faltam -- horas para a vela apagar</p>
         </div>
       </div>
 
-      <div class="countdown-grid">
-        <div class="cd-box"><span class="cd-num" id="cdDays">00</span><span class="cd-lbl">dias</span></div>
-        <div class="cd-box"><span class="cd-num" id="cdHours">00</span><span class="cd-lbl">horas</span></div>
-        <div class="cd-box"><span class="cd-num" id="cdMins">00</span><span class="cd-lbl">min</span></div>
-        <div class="cd-box"><span class="cd-num" id="cdSecs">00</span><span class="cd-lbl">seg</span></div>
+      <div class="timer-row">
+        <div class="timer-cell"><strong id="tDays">00</strong><span>dias</span></div>
+        <div class="timer-cell"><strong id="tHours">00</strong><span>horas</span></div>
+        <div class="timer-cell"><strong id="tMins">00</strong><span>min</span></div>
+        <div class="timer-cell"><strong id="tSecs">00</strong><span>seg</span></div>
       </div>
 
-      <button class="btn btn-whatsapp" id="btnShareWhatsMain">📲 Compartilhar Convite no WhatsApp</button>
+      <button class="action-btn btn-whats" id="btnShareMain">📲 Compartilhar Convite no WhatsApp</button>
     </section>
 
-    <section class="section-card">
+    <section class="card-panel" id="locationSection">
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;">
-        <strong id="displayDateFormatted" style="font-size:0.95rem;">Qui, 31 de Dez • 19:00</strong>
-        <span class="badge badge-online">Ponto Exato</span>
+        <strong id="viewDate" style="font-size:0.94rem;">Qui, 31 de Dez • 19:00</strong>
+        <span class="badge-pill badge-ok">Ponto Exato</span>
       </div>
-      <p id="displayPlaceText" style="font-size:0.82rem;color:var(--text-muted);line-height:1.45;">
+      <p id="viewPlace" style="font-size:0.82rem;color:var(--muted);line-height:1.45;">
         Itapoã Parque (Itapoã), Brasília - DF • Coordenadas Exatas (-15.743165, -47.695735)
       </p>
 
-      <div id="map" class="map-box"></div>
+      <div id="map" class="map-frame"></div>
 
-      <div class="link-copy-row">
-        <span id="displayMapsUrl">https://maps.app.goo.gl/ANvY2ZqTxUsQpm2E8</span>
-        <button class="btn-mini" id="btnCopyMaps">Copiar Link</button>
+      <div class="copy-strip">
+        <span id="viewMapsLink">https://maps.app.goo.gl/ANvY2ZqTxUsQpm2E8</span>
+        <button class="chip-btn" id="btnCopyLink">Copiar Link</button>
       </div>
+
       <div style="margin-top:8px;">
-        <a id="btnOpenMapsExt" href="https://maps.app.goo.gl/ANvY2ZqTxUsQpm2E8" target="_blank" rel="noopener" class="btn btn-ghost" style="text-decoration:none;font-size:0.84rem;">
+        <a id="btnOpenMapsLink" href="https://maps.app.goo.gl/ANvY2ZqTxUsQpm2E8" target="_blank" rel="noopener" class="action-btn btn-outline" style="text-decoration:none;font-size:0.84rem;">
           🗺️ Abrir Rota no Google Maps
         </a>
       </div>
     </section>
 
-    <section class="section-card">
+    <section class="card-panel">
       <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-        <strong style="font-size:0.95rem;">Confirmados no Evento</strong>
-        <button class="btn-mini" data-open="guestsModal">Ver Todos</button>
+        <strong style="font-size:0.94rem;">Confirmados no Evento</strong>
+        <button class="chip-btn" data-protected="guestsModal">🔒 Ver Lista</button>
       </div>
-      <div class="stats-bar">
-        <div><strong id="statFamilies">0</strong><span>Confirmações</span></div>
-        <div><strong id="statAdults">0</strong><span>Adultos</span></div>
-        <div><strong id="statKids">0</strong><span>Crianças</span></div>
-        <div><strong id="statTotal">0</strong><span>Total</span></div>
+      <div class="kpi-strip">
+        <div><strong id="kCount">0</strong><span>Confirmações</span></div>
+        <div><strong id="kAdults">0</strong><span>Adultos</span></div>
+        <div><strong id="kKids">0</strong><span>Crianças</span></div>
+        <div><strong id="kTotal">0</strong><span>Total</span></div>
       </div>
-      <div id="recentGuestsPreview"></div>
+      <p style="font-size:0.78rem;color:var(--muted);text-align:center;">
+        Lista completa e gerenciamento protegidos para o organizador.
+      </p>
     </section>
   </main>
 
-  <button class="btn btn-primary floating-rsvp" data-open="rsvpModal">🎉 Confirmar Minha Presença</button>
+  <button class="action-btn btn-vibrant dock-cta" data-open="rsvpModal">🎉 Confirmar Minha Presença</button>
 
-  <!-- MODAL: LOGIN DO ORGANIZADOR -->
-  <div class="modal-backdrop" id="loginModal">
-    <div class="modal-box">
-      <h3>🔒 Acesso do Organizador</h3>
-      <p style="font-size:0.82rem;color:var(--text-muted);">
-        Entre com seu e-mail e senha cadastrados no Supabase para liberar edição do convite, exclusão de convidados e sorteio.
+  <!-- MODAL: PIN DO ORGANIZADOR -->
+  <div class="modal-layer" id="pinModal">
+    <div class="modal-card">
+      <h3>🔑 PIN do Organizador</h3>
+      <p style="font-size:0.82rem;color:var(--muted);">
+        Digite o PIN para acessar Editar Convite, Lista de Convidados, Sorteio Virtual e Parceiros.
       </p>
-      <label>E-mail do Organizador</label>
-      <input type="email" id="adminEmail" placeholder="seuemail@exemplo.com" autocomplete="username" />
-
-      <label>Senha</label>
-      <div class="password-wrap">
-        <input type="password" id="adminPassword" placeholder="••••••••" autocomplete="current-password" />
-        <button type="button" class="toggle-pass" id="btnTogglePass" title="Mostrar ou ocultar senha">👁️</button>
-      </div>
-
-      <button class="btn btn-primary" id="btnDoLogin">Entrar como Organizador</button>
-      <button class="btn btn-ghost" data-close="loginModal">Cancelar</button>
+      <label>Código PIN</label>
+      <input type="password" id="pinInput" inputmode="numeric" placeholder="Digite o PIN" />
+      <button class="action-btn btn-vibrant" id="btnConfirmPin">Destravar</button>
+      <button class="action-btn btn-outline" data-close="pinModal">Cancelar</button>
     </div>
   </div>
 
-  <!-- MODAL: CONFIRMAR PRESENÇA (ABERTO AO CONVIDADO) -->
-  <div class="modal-backdrop" id="rsvpModal">
-    <div class="modal-box">
+  <!-- MODAL: CONFIRMAR PRESENÇA -->
+  <div class="modal-layer" id="rsvpModal">
+    <div class="modal-card">
       <h3>🎉 Confirmar Presença</h3>
       <label>Seu Nome Completo *</label>
-      <input type="text" id="guestName" placeholder="Ex.: Maria Oliveira" />
-
+      <input type="text" id="rsvpName" placeholder="Ex.: Maria Oliveira" />
       <label>Seu WhatsApp (opcional)</label>
-      <input type="tel" id="guestPhone" placeholder="Ex.: 61999999999" />
-
+      <input type="tel" id="rsvpPhone" placeholder="Ex.: 61999999999" />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
         <div>
-          <label>Adultos (incluindo você)</label>
-          <input type="number" id="guestAdults" value="1" min="1" max="15" />
+          <label>Adultos</label>
+          <input type="number" id="rsvpAdults" value="1" min="1" max="20" />
         </div>
         <div>
           <label>Crianças</label>
-          <input type="number" id="guestKids" value="0" min="0" max="15" />
+          <input type="number" id="rsvpKids" value="0" min="0" max="20" />
         </div>
       </div>
-
-      <label>Recado para o(a) anfitrião(ã) (opcional)</label>
-      <textarea id="guestNote" rows="2" placeholder="Deixe uma mensagem de carinho..."></textarea>
-
-      <button class="btn btn-primary" id="btnSubmitRsvp">Confirmar e Avisar Organizador</button>
-      <button class="btn btn-ghost" data-close="rsvpModal">Fechar</button>
+      <label>Recado (opcional)</label>
+      <textarea id="rsvpNote" rows="2" placeholder="Deixe uma mensagem..."></textarea>
+      <button class="action-btn btn-vibrant" id="btnSendRsvp">Confirmar Presença</button>
+      <button class="action-btn btn-outline" data-close="rsvpModal">Fechar</button>
     </div>
   </div>
 
-  <!-- MODAL: LISTA DE CONVIDADOS (LEITURA ABERTA / EXCLUSÃO SÓ ORGANIZADOR) -->
-  <div class="modal-backdrop" id="guestsModal">
-    <div class="modal-box">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
-        <h3>📋 Lista de Convidados</h3>
-        <button class="btn-mini admin-only" id="btnExportCsv">Exportar CSV</button>
-      </div>
-      <input type="text" id="guestSearchInput" placeholder="Buscar convidado pelo nome..." />
-      <div id="fullGuestsList" style="display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;"></div>
-      <button class="btn btn-ghost" data-close="guestsModal">Fechar</button>
-    </div>
-  </div>
-
-  <!-- MODAL: EDITAR CONVITE & FONTE (SOMENTE ORGANIZADOR) -->
-  <div class="modal-backdrop" id="editModal">
-    <div class="modal-box">
+  <!-- MODAL: EDITAR CONVITE & FONTE -->
+  <div class="modal-layer" id="editModal">
+    <div class="modal-card">
       <h3>✏️ Editar Convite</h3>
-
       <label>Nome em Destaque</label>
-      <input type="text" id="editHonoreeName" />
-
-      <label>Estilo da Letra do Nome em Destaque</label>
-      <select id="editNameFont">
+      <input type="text" id="inpName" />
+      <label>Fonte do Nome em Destaque</label>
+      <select id="inpFont">
         <option value="'Great Vibes', cursive">Great Vibes (Cursiva Clássica)</option>
-        <option value="'Playfair Display', serif">Playfair Display (Editorial Elegante)</option>
-        <option value="'Cinzel', serif">Cinzel (Realeza / Clássico)</option>
+        <option value="'Cormorant Garamond', serif">Cormorant Garamond (Alta Costura)</option>
+        <option value="'Cinzel', serif">Cinzel (Clássico / Solene)</option>
         <option value="'Dancing Script', cursive">Dancing Script (Manuscrita Leve)</option>
-        <option value="'Pacifico', cursive">Pacifico (Descontraída / Festa)</option>
-        <option value="'Montserrat', sans-serif">Montserrat (Moderna / Limpa)</option>
+        <option value="'Pacifico', cursive">Pacifico (Festiva)</option>
+        <option value="'Montserrat', sans-serif">Montserrat (Moderna)</option>
       </select>
-
       <label>Título do Evento</label>
-      <input type="text" id="editTitle" />
-
-      <label>Mensagem do Convite</label>
-      <textarea id="editMessage" rows="3"></textarea>
-
-      <label>Data e Hora do Evento</label>
-      <input type="datetime-local" id="editEventIso" />
-
-      <label>Descrição do Local</label>
-      <input type="text" id="editPlaceText" />
-
+      <input type="text" id="inpTitle" />
+      <label>Mensagem</label>
+      <textarea id="inpMessage" rows="3"></textarea>
+      <label>Data e Hora</label>
+      <input type="datetime-local" id="inpDate" />
+      <label>Local</label>
+      <input type="text" id="inpPlace" />
       <label>Link do Google Maps</label>
-      <input type="url" id="editMapsUrl" />
-
+      <input type="url" id="inpMaps" />
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
         <div>
           <label>Latitude</label>
-          <input type="number" step="any" id="editLat" />
+          <input type="number" step="any" id="inpLat" />
         </div>
         <div>
           <label>Longitude</label>
-          <input type="number" step="any" id="editLng" />
+          <input type="number" step="any" id="inpLng" />
         </div>
       </div>
-
-      <label>URL da Foto (ou escolha da galeria abaixo)</label>
-      <input type="url" id="editPhotoUrl" />
-      <input type="file" id="editPhotoFile" accept="image/*" />
-
-      <label>WhatsApp do Organizador para Avisos (DDI + DDD + Número)</label>
-      <input type="tel" id="editOrganizerWhats" placeholder="Ex.: 5561999999999" />
-
-      <button class="btn btn-primary" id="btnSaveInvite">Salvar Alterações na Nuvem</button>
-      <button class="btn btn-ghost" data-close="editModal">Cancelar</button>
+      <label>URL da Foto ou Arquivo</label>
+      <input type="url" id="inpPhoto" />
+      <input type="file" id="inpPhotoFile" accept="image/*" />
+      <label>WhatsApp do Organizador (DDI + DDD + Número)</label>
+      <input type="tel" id="inpOrgWhats" placeholder="Ex.: 5561999999999" />
+      <button class="action-btn btn-vibrant" id="btnSaveEdit">Salvar Alterações</button>
+      <button class="action-btn btn-outline" data-close="editModal">Cancelar</button>
     </div>
   </div>
 
-  <!-- MODAL: SORTEIO VIRTUAL (SOMENTE ORGANIZADOR) -->
-  <div class="modal-backdrop" id="raffleModal">
-    <div class="modal-box">
+  <!-- MODAL: LISTA DE CONVIDADOS -->
+  <div class="modal-layer" id="guestsModal">
+    <div class="modal-card">
+      <h3>📋 Lista de Convidados</h3>
+      <input type="text" id="filterGuest" placeholder="Buscar por nome..." />
+      <div id="guestListContainer" style="max-height:52vh;overflow-y:auto;"></div>
+      <button class="action-btn btn-outline" data-close="guestsModal">Fechar</button>
+    </div>
+  </div>
+
+  <!-- MODAL: SORTEIO VIRTUAL -->
+  <div class="modal-layer" id="raffleModal">
+    <div class="modal-card">
       <h3>🎁 Sorteio Virtual</h3>
-      <p style="font-size:0.82rem;color:var(--text-muted);">Sorteia aleatoriamente um convidado confirmado na lista.</p>
-      <div id="raffleResult" style="padding:18px;border-radius:16px;border:1px dashed var(--primary);text-align:center;font-weight:800;font-size:1.15rem;">
-        Pronto para sortear!
+      <div id="raffleBox" style="padding:18px;border-radius:16px;border:1px dashed var(--magenta);text-align:center;font-weight:800;">
+        Clique para sortear
       </div>
-      <button class="btn btn-primary" id="btnRunRaffle">🎲 Sortear Convidado</button>
-      <button class="btn btn-ghost" data-close="raffleModal">Fechar</button>
+      <button class="action-btn btn-vibrant" id="btnDrawWinner">🎲 Sortear Agora</button>
+      <button class="action-btn btn-outline" data-close="raffleModal">Fechar</button>
     </div>
   </div>
 
-  <!-- MODAL: PARCEIROS (SOMENTE ORGANIZADOR) -->
-  <div class="modal-backdrop" id="partnersModal">
-    <div class="modal-box">
-      <h3>🤝 Parceiros do Evento</h3>
-      <div id="partnersList" style="display:flex;flex-direction:column;gap:8px;"></div>
-      <label>Nome do parceiro</label>
-      <input type="text" id="partnerName" placeholder="Ex.: Doceria & Bolos" />
-      <label>WhatsApp (somente números com DDD)</label>
-      <input type="text" id="partnerWhatsapp" placeholder="Ex.: 5561999999999" />
-      <label>Site ou portfólio (opcional)</label>
-      <input type="text" id="partnerWeb" placeholder="https://..." />
-      <button class="btn btn-primary" id="btnAddPartner">Adicionar Parceiro</button>
-      <button class="btn btn-ghost" data-close="partnersModal">Fechar</button>
+  <!-- MODAL: PARCEIROS -->
+  <div class="modal-layer" id="partnersModal">
+    <div class="modal-card">
+      <h3>🤝 Parceiros</h3>
+      <div id="partnersContainer"></div>
+      <label>Nome</label>
+      <input type="text" id="pName" placeholder="Nome do parceiro" />
+      <label>WhatsApp</label>
+      <input type="text" id="pWhats" placeholder="Ex.: 5561999999999" />
+      <label>Site / Link</label>
+      <input type="text" id="pLink" placeholder="https://..." />
+      <button class="action-btn btn-vibrant" id="btnSavePartner">Adicionar Parceiro</button>
+      <button class="action-btn btn-outline" data-close="partnersModal">Fechar</button>
     </div>
   </div>
 
-  <div class="toast" id="toast"></div>
+  <div class="toast-msg" id="toastMsg"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
@@ -865,9 +812,10 @@
     const SUPABASE_URL = "https://hxpgussobnarkjlrablu.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_sDZ-TWIPl7BySGb78RHnoA_K-4MbOBU";
     const PUBLIC_APP_URL = "https://newcinechat-bot.github.io/convite-real/";
-    const STORAGE_KEY = "convite_real_state_v2";
+    const ORGANIZER_PIN = "sha2027";
+    const CACHE_KEY = "convite_real_stylish_v1";
 
-    const DEFAULT_STATE = {
+    const DEFAULT_DATA = {
       invite: {
         id: "convite-principal",
         name: "Silvia Helena",
@@ -884,320 +832,386 @@
       },
       guests: [],
       partners: [],
-      candleLit: true,
-      darkMode: false
+      candleOn: true,
+      dark: false
     };
 
-    let state = loadLocalState();
-    let isAdmin = false;
-    let mapInstance = null;
-    let mapMarker = null;
+    let data = loadCache();
+    let unlocked = false;
+    let pendingModalId = null;
+    let map = null;
+    let marker = null;
 
     const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    function loadLocalState() {
+    function loadCache() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return structuredClone(DEFAULT_STATE);
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return structuredClone(DEFAULT_DATA);
         const parsed = JSON.parse(raw);
         return {
-          ...structuredClone(DEFAULT_STATE),
+          ...structuredClone(DEFAULT_DATA),
           ...parsed,
-          invite: { ...DEFAULT_STATE.invite, ...(parsed.invite || {}) }
+          invite: { ...DEFAULT_DATA.invite, ...(parsed.invite || {}) }
         };
       } catch {
-        return structuredClone(DEFAULT_STATE);
+        return structuredClone(DEFAULT_DATA);
       }
     }
 
-    function saveLocalState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    function saveCache() {
+      localStorage.setItem(CACHE_KEY, JSON.stringify(data));
     }
 
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
+    function toast(text) {
+      const el = document.getElementById("toastMsg");
+      el.textContent = text;
       el.classList.add("show");
-      clearTimeout(el._timer);
-      el._timer = setTimeout(() => el.classList.remove("show"), 3200);
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.remove("show"), 3000);
     }
 
-    function setSyncStatus(online) {
-      const badge = document.getElementById("syncBadge");
-      if (online) {
-        badge.textContent = "Conectado ao Supabase";
-        badge.className = "badge badge-online";
-      } else {
-        badge.textContent = "Conectado ao Supabase (Local)";
-        badge.className = "badge badge-local";
-      }
-    }
-
-    function updateAdminUI(session) {
-      isAdmin = Boolean(session && session.user);
-      document.body.classList.toggle("is-admin", isAdmin);
-      const label = document.getElementById("organizerLoginLabel");
-      const icon = document.getElementById("organizerLoginIcon");
-      const quickBtn = document.getElementById("btnQuickAdmin");
-      if (isAdmin) {
-        label.textContent = "Organizador Conectado";
-        icon.textContent = "🔓";
-        quickBtn.textContent = "🔓";
-        quickBtn.title = "Modo Organizador Ativo";
-      } else {
-        label.textContent = "Área do Organizador";
-        icon.textContent = "🔒";
-        quickBtn.textContent = "🔒";
-        quickBtn.title = "Entrar como Organizador";
-      }
-      renderGuests();
-    }
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, (m) => ({
+    function esc(v) {
+      return String(v || "").replace(/[&<>"']/g, (c) => ({
         "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
+      }[c]));
     }
 
-    function formatEventDate(isoStr) {
-      const d = new Date(isoStr);
+    function fmtDate(iso) {
+      const d = new Date(iso);
       if (Number.isNaN(d.getTime())) return "Data a definir";
-      const dias = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
-      const meses = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
-      const diaSemana = dias[d.getDay()];
-      const dia = String(d.getDate()).padStart(2, "0");
-      const mes = meses[d.getMonth()];
-      const hh = String(d.getHours()).padStart(2, "0");
-      const mm = String(d.getMinutes()).padStart(2, "0");
-      return `${diaSemana}, ${dia} de ${mes} • ${hh}:${mm}`;
+      const days = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+      const months = ["Jan", "Fev", "Mar", "Abr", "Mai", "Jun", "Jul", "Ago", "Set", "Out", "Nov", "Dez"];
+      return `${days[d.getDay()]}, ${String(d.getDate()).padStart(2, "0")} de ${months[d.getMonth()]} • ${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}`;
     }
 
-    function renderInvite() {
-      const inv = state.invite;
+    function setCloudBadge(online) {
+      const b = document.getElementById("cloudBadge");
+      b.textContent = online ? "Conectado ao Supabase" : "Conectado ao Supabase (Local)";
+      b.className = online ? "badge-pill badge-ok" : "badge-pill badge-warn";
+    }
+
+    function renderLockIcons() {
+      document.querySelectorAll(".lock-icon").forEach((el) => {
+        el.textContent = unlocked ? "🔓" : "🔒";
+      });
+      document.getElementById("btnTopLock").textContent = unlocked ? "🔓" : "🔒";
+      document.getElementById("drawerLockState").textContent = unlocked ? "Destravado" : "Bloqueado";
+      document.getElementById("drawerLockState").className = unlocked ? "badge-pill badge-ok" : "badge-pill badge-warn";
+      document.getElementById("pinActionText").textContent = unlocked ? "Bloquear Organizador" : "Destravar Organizador";
+    }
+
+    function renderView() {
+      const inv = data.invite;
       document.documentElement.style.setProperty("--name-font", inv.nameFont || "'Great Vibes', cursive");
-      document.getElementById("displayHonoreeName").textContent = inv.name;
-      document.getElementById("displayTitle").textContent = inv.title;
-      document.getElementById("displayMessage").textContent = inv.message;
-      document.getElementById("displayPhoto").src = inv.photoUrl || DEFAULT_STATE.invite.photoUrl;
-      document.getElementById("displayDateFormatted").textContent = formatEventDate(inv.eventIso);
-      document.getElementById("displayPlaceText").textContent = inv.placeText;
-      document.getElementById("displayMapsUrl").textContent = inv.mapsUrl;
-      document.getElementById("btnOpenMapsExt").href = inv.mapsUrl;
+      document.getElementById("viewName").textContent = inv.name;
+      document.getElementById("viewTitle").textContent = inv.title;
+      document.getElementById("viewMessage").textContent = inv.message;
+      document.getElementById("viewPhoto").src = inv.photoUrl || DEFAULT_DATA.invite.photoUrl;
+      document.getElementById("viewDate").textContent = fmtDate(inv.eventIso);
+      document.getElementById("viewPlace").textContent = inv.placeText;
+      document.getElementById("viewMapsLink").textContent = inv.mapsUrl;
+      document.getElementById("btnOpenMapsLink").href = inv.mapsUrl;
 
-      document.body.classList.toggle("dark", Boolean(state.darkMode));
-      updateCandleUI();
-      updateMapPosition(inv.lat, inv.lng, inv.placeText);
-    }
+      document.body.classList.toggle("dark", Boolean(data.dark));
+      document.getElementById("flameOrb").classList.toggle("off", !data.candleOn);
+      document.getElementById("candleHeading").textContent = data.candleOn ? "VELA ACESA" : "VELA APAGADA";
 
-    function updateCandleUI() {
-      const flame = document.getElementById("candleFlame");
-      const title = document.getElementById("candleTitle");
-      if (state.candleLit) {
-        flame.classList.remove("out");
-        title.textContent = "VELA ACESA";
-      } else {
-        flame.classList.add("out");
-        title.textContent = "VELA APAGADA";
+      if (map && marker) {
+        const lat = Number(inv.lat) || DEFAULT_DATA.invite.lat;
+        const lng = Number(inv.lng) || DEFAULT_DATA.invite.lng;
+        map.setView([lat, lng], 15);
+        marker.setLatLng([lat, lng]).setPopupContent(esc(inv.placeText));
       }
+      renderLockIcons();
+      renderCountersAndGuests();
     }
 
-    function updateCountdown() {
-      const target = new Date(state.invite.eventIso).getTime();
-      const now = Date.now();
-      const diff = Math.max(0, target - now);
-      const totalHours = Math.floor(diff / (1000 * 60 * 60));
-      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
-      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
-      const mins = Math.floor((diff / (1000 * 60)) % 60);
-      const secs = Math.floor((diff / 1000) % 60);
-
-      document.getElementById("cdDays").textContent = String(days).padStart(2, "0");
-      document.getElementById("cdHours").textContent = String(hours).padStart(2, "0");
-      document.getElementById("cdMins").textContent = String(mins).padStart(2, "0");
-      document.getElementById("cdSecs").textContent = String(secs).padStart(2, "0");
-      document.getElementById("candleSub").textContent = diff > 0
-        ? `Faltam ${totalHours} horas para a vela apagar`
-        : "O grande dia chegou!";
-    }
-
-    function initMap() {
-      const { lat, lng, placeText } = state.invite;
-      mapInstance = L.map("map", { zoomControl: false }).setView([lat, lng], 15);
-      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-        attribution: "© OpenStreetMap"
-      }).addTo(mapInstance);
-      mapMarker = L.marker([lat, lng]).addTo(mapInstance).bindPopup(escapeHtml(placeText));
-    }
-
-    function updateMapPosition(lat, lng, label) {
-      if (!mapInstance || !mapMarker) return;
-      const nLat = Number(lat) || DEFAULT_STATE.invite.lat;
-      const nLng = Number(lng) || DEFAULT_STATE.invite.lng;
-      mapInstance.setView([nLat, nLng], 15);
-      mapMarker.setLatLng([nLat, nLng]).setPopupContent(escapeHtml(label));
-    }
-
-    function renderGuests() {
-      const guests = state.guests || [];
+    function renderCountersAndGuests() {
+      const list = data.guests || [];
       let adults = 0;
       let kids = 0;
-      guests.forEach((g) => {
+      list.forEach((g) => {
         adults += Number(g.adults || 1);
         kids += Number(g.kids || 0);
       });
 
-      document.getElementById("statFamilies").textContent = guests.length;
-      document.getElementById("statAdults").textContent = adults;
-      document.getElementById("statKids").textContent = kids;
-      document.getElementById("statTotal").textContent = adults + kids;
+      document.getElementById("kCount").textContent = list.length;
+      document.getElementById("kAdults").textContent = adults;
+      document.getElementById("kKids").textContent = kids;
+      document.getElementById("kTotal").textContent = adults + kids;
 
-      const preview = document.getElementById("recentGuestsPreview");
-      const recent = guests.slice(-3).reverse();
-      preview.innerHTML = recent.length
-        ? recent.map((g) => `
-          <div class="guest-item">
-            <div class="guest-info">
-              <strong>${escapeHtml(g.name)}</strong>
-              <small>${Number(g.adults || 1)} adulto(s)${Number(g.kids || 0) > 0 ? ` • ${g.kids} criança(s)` : ""}</small>
-            </div>
-            ${isAdmin ? `<button class="btn btn-danger" onclick="deleteGuest('${g.id}')">Apagar</button>` : ""}
-          </div>
-        `).join("")
-        : `<p style="font-size:0.82rem;color:var(--text-muted);text-align:center;">Seja o primeiro a confirmar presença!</p>`;
+      const q = (document.getElementById("filterGuest").value || "").toLowerCase().trim();
+      const filtered = list.filter((g) => (g.name || "").toLowerCase().includes(q));
+      const container = document.getElementById("guestListContainer");
 
-      const query = (document.getElementById("guestSearchInput").value || "").toLowerCase().trim();
-      const filtered = guests.filter((g) => (g.name || "").toLowerCase().includes(query));
-      const fullList = document.getElementById("fullGuestsList");
-
-      fullList.innerHTML = filtered.length
+      container.innerHTML = filtered.length
         ? filtered.map((g) => `
-          <div class="guest-item">
-            <div class="guest-info">
-              <strong>${escapeHtml(g.name)}</strong>
+          <div class="guest-row">
+            <div>
+              <strong>${esc(g.name)}</strong>
               <small>${Number(g.adults || 1)} adulto(s) • ${Number(g.kids || 0)} criança(s)</small>
-              ${g.note ? `<small style="display:block;font-style:italic;">"${escapeHtml(g.note)}"</small>` : ""}
+              ${g.note ? `<small style="display:block;font-style:italic;">"${esc(g.note)}"</small>` : ""}
             </div>
-            ${isAdmin ? `<button class="btn btn-danger" onclick="deleteGuest('${g.id}')">Apagar</button>` : ""}
+            <button class="btn-del" onclick="removeGuest('${g.id}')">Apagar</button>
           </div>
         `).join("")
-        : `<p style="font-size:0.84rem;color:var(--text-muted);text-align:center;padding:12px;">Nenhum convidado encontrado.</p>`;
+        : `<p style="font-size:0.82rem;color:var(--muted);text-align:center;padding:12px;">Nenhum convidado encontrado.</p>`;
     }
 
-    function renderPartners() {
-      const list = document.getElementById("partnersList");
-      const partners = state.partners || [];
-      list.innerHTML = partners.length
-        ? partners.map((p, idx) => `
-          <div class="guest-item">
-            <div class="guest-info">
-              <strong>${escapeHtml(p.name)}</strong>
-              <small>${escapeHtml(p.whatsapp || p.web || "")}</small>
+    function renderPartnersList() {
+      const box = document.getElementById("partnersContainer");
+      const list = data.partners || [];
+      box.innerHTML = list.length
+        ? list.map((p, i) => `
+          <div class="guest-row">
+            <div>
+              <strong>${esc(p.name)}</strong>
+              <small>${esc(p.whatsapp || p.link || "")}</small>
             </div>
-            <button class="btn btn-danger" onclick="removePartner(${idx})">Remover</button>
+            <button class="btn-del" onclick="removePartnerItem(${i})">Remover</button>
           </div>
         `).join("")
-        : `<p style="font-size:0.82rem;color:var(--text-muted);">Nenhum parceiro cadastrado ainda.</p>`;
+        : `<p style="font-size:0.8rem;color:var(--muted);">Nenhum parceiro adicionado.</p>`;
     }
 
-    async function syncFromSupabase() {
+    function tickTimer() {
+      const diff = Math.max(0, new Date(data.invite.eventIso).getTime() - Date.now());
+      const hoursTotal = Math.floor(diff / 3600000);
+      document.getElementById("tDays").textContent = String(Math.floor(diff / 86400000)).padStart(2, "0");
+      document.getElementById("tHours").textContent = String(Math.floor((diff / 3600000) % 24)).padStart(2, "0");
+      document.getElementById("tMins").textContent = String(Math.floor((diff / 60000) % 60)).padStart(2, "0");
+      document.getElementById("tSecs").textContent = String(Math.floor((diff / 1000) % 60)).padStart(2, "0");
+      document.getElementById("candleCountdownText").textContent = diff > 0
+        ? `Faltam ${hoursTotal} horas para a vela apagar`
+        : "O grande dia chegou!";
+    }
+
+    function setupMap() {
+      map = L.map("map", { zoomControl: false }).setView([data.invite.lat, data.invite.lng], 15);
+      L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+        attribution: "© OpenStreetMap"
+      }).addTo(map);
+      marker = L.marker([data.invite.lat, data.invite.lng]).addTo(map).bindPopup(esc(data.invite.placeText));
+    }
+
+    async function pullSupabase() {
       try {
-        const [{ data: invData, error: invErr }, { data: guestData, error: guestErr }] = await Promise.all([
+        const [{ data: invRow, error: e1 }, { data: guestRows, error: e2 }] = await Promise.all([
           sb.from("convites").select("*").eq("id", "convite-principal").maybeSingle(),
           sb.from("convidados").select("*").order("created_at", { ascending: true })
         ]);
+        if (e1 || e2) throw e1 || e2;
 
-        if (invErr || guestErr) throw invErr || guestErr;
-
-        if (invData) {
-          state.invite = {
-            ...state.invite,
-            name: invData.name ?? state.invite.name,
-            nameFont: invData.name_font ?? state.invite.nameFont,
-            title: invData.title ?? state.invite.title,
-            message: invData.message ?? state.invite.message,
-            eventIso: invData.event_iso ?? state.invite.eventIso,
-            placeText: invData.place_text ?? state.invite.placeText,
-            lat: invData.lat ?? state.invite.lat,
-            lng: invData.lng ?? state.invite.lng,
-            mapsUrl: invData.maps_url ?? state.invite.mapsUrl,
-            photoUrl: invData.photo_url ?? state.invite.photoUrl,
-            organizerWhats: invData.organizer_whats ?? state.invite.organizerWhats
+        if (invRow) {
+          data.invite = {
+            ...data.invite,
+            name: invRow.name ?? data.invite.name,
+            nameFont: invRow.name_font ?? data.invite.nameFont,
+            title: invRow.title ?? data.invite.title,
+            message: invRow.message ?? data.invite.message,
+            eventIso: invRow.event_iso ?? data.invite.eventIso,
+            placeText: invRow.place_text ?? data.invite.placeText,
+            lat: invRow.lat ?? data.invite.lat,
+            lng: invRow.lng ?? data.invite.lng,
+            mapsUrl: invRow.maps_url ?? data.invite.mapsUrl,
+            photoUrl: invRow.photo_url ?? data.invite.photoUrl,
+            organizerWhats: invRow.organizer_whats ?? data.invite.organizerWhats
           };
         }
-
-        if (Array.isArray(guestData)) {
-          state.guests = guestData;
+        if (Array.isArray(guestRows)) {
+          data.guests = guestRows;
         }
-
-        saveLocalState();
-        renderInvite();
-        renderGuests();
-        setSyncStatus(true);
+        saveCache();
+        renderView();
+        setCloudBadge(true);
       } catch (err) {
-        console.warn("Supabase fallback local:", err);
-        setSyncStatus(false);
+        console.warn(err);
+        setCloudBadge(false);
       }
     }
 
-    function setupRealtime() {
-      sb.channel("convite-real-sync")
-        .on("postgres_changes", { event: "*", schema: "public", table: "convites" }, () => syncFromSupabase())
-        .on("postgres_changes", { event: "*", schema: "public", table: "convidados" }, () => syncFromSupabase())
-        .subscribe();
-    }
-
-    function openModal(id) {
-      const adminModals = ["editModal", "raffleModal", "partnersModal"];
-      if (adminModals.includes(id) && !isAdmin) {
-        showToast("Faça login como organizador para acessar esta função.");
-        document.getElementById("loginModal").classList.add("open");
-        return;
+    function openModalDirect(id) {
+      if (id === "editModal") {
+        const inv = data.invite;
+        document.getElementById("inpName").value = inv.name;
+        document.getElementById("inpFont").value = inv.nameFont || "'Great Vibes', cursive";
+        document.getElementById("inpTitle").value = inv.title;
+        document.getElementById("inpMessage").value = inv.message;
+        document.getElementById("inpDate").value = (inv.eventIso || "").slice(0, 16);
+        document.getElementById("inpPlace").value = inv.placeText;
+        document.getElementById("inpMaps").value = inv.mapsUrl;
+        document.getElementById("inpLat").value = inv.lat;
+        document.getElementById("inpLng").value = inv.lng;
+        document.getElementById("inpPhoto").value = inv.photoUrl;
+        document.getElementById("inpOrgWhats").value = inv.organizerWhats || "";
       }
-      if (id === "editModal") fillEditForm();
-      if (id === "partnersModal") renderPartners();
+      if (id === "partnersModal") renderPartnersList();
       document.getElementById(id).classList.add("open");
     }
 
-    function closeModal(id) {
+    function requestProtectedModal(id) {
+      if (unlocked) {
+        openModalDirect(id);
+        return;
+      }
+      pendingModalId = id;
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinModal").classList.add("open");
+      document.getElementById("pinInput").focus();
+    }
+
+    function closeAllModals(id) {
       document.getElementById(id).classList.remove("open");
     }
 
-    function fillEditForm() {
-      const inv = state.invite;
-      document.getElementById("editHonoreeName").value = inv.name;
-      document.getElementById("editNameFont").value = inv.nameFont || "'Great Vibes', cursive";
-      document.getElementById("editTitle").value = inv.title;
-      document.getElementById("editMessage").value = inv.message;
-      document.getElementById("editEventIso").value = (inv.eventIso || "").slice(0, 16);
-      document.getElementById("editPlaceText").value = inv.placeText;
-      document.getElementById("editMapsUrl").value = inv.mapsUrl;
-      document.getElementById("editLat").value = inv.lat;
-      document.getElementById("editLng").value = inv.lng;
-      document.getElementById("editPhotoUrl").value = inv.photoUrl;
-      document.getElementById("editOrganizerWhats").value = inv.organizerWhats || "";
+    function closeMenu() {
+      document.getElementById("drawerPanel").classList.remove("open");
+      document.getElementById("scrim").classList.remove("open");
     }
 
-    async function saveInviteChanges() {
-      if (!isAdmin) return showToast("Acesso restrito ao organizador.");
-      const updated = {
-        ...state.invite,
-        name: document.getElementById("editHonoreeName").value.trim() || state.invite.name,
-        nameFont: document.getElementById("editNameFont").value,
-        title: document.getElementById("editTitle").value.trim() || state.invite.title,
-        message: document.getElementById("editMessage").value.trim(),
-        eventIso: document.getElementById("editEventIso").value || state.invite.eventIso,
-        placeText: document.getElementById("editPlaceText").value.trim(),
-        mapsUrl: document.getElementById("editMapsUrl").value.trim(),
-        lat: parseFloat(document.getElementById("editLat").value) || state.invite.lat,
-        lng: parseFloat(document.getElementById("editLng").value) || state.invite.lng,
-        photoUrl: document.getElementById("editPhotoUrl").value.trim() || state.invite.photoUrl,
-        organizerWhats: document.getElementById("editOrganizerWhats").value.replace(/\D/g, "")
-      };
+    document.getElementById("btnOpenMenu").addEventListener("click", () => {
+      document.getElementById("drawerPanel").classList.add("open");
+      document.getElementById("scrim").classList.add("open");
+    });
+    document.getElementById("scrim").addEventListener("click", closeMenu);
 
-      state.invite = updated;
-      saveLocalState();
-      renderInvite();
-      closeModal("editModal");
+    document.querySelectorAll("[data-open]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        closeMenu();
+        openModalDirect(btn.getAttribute("data-open"));
+      });
+    });
+
+    document.querySelectorAll("[data-protected]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const targetId = btn.getAttribute("data-protected");
+        closeMenu();
+        requestProtectedModal(targetId);
+      });
+    });
+
+    document.querySelectorAll("[data-close]").forEach((btn) => {
+      btn.addEventListener("click", () => closeAllModals(btn.getAttribute("data-close")));
+    });
+
+    document.getElementById("btnTopLock").addEventListener("click", () => {
+      if (unlocked) {
+        unlocked = false;
+        renderLockIcons();
+        toast("Funções do organizador bloqueadas.");
+      } else {
+        pendingModalId = null;
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinModal").classList.add("open");
+      }
+    });
+
+    document.getElementById("drawerTogglePin").addEventListener("click", () => {
+      closeMenu();
+      if (unlocked) {
+        unlocked = false;
+        renderLockIcons();
+        toast("Funções do organizador bloqueadas.");
+      } else {
+        pendingModalId = null;
+        document.getElementById("pinInput").value = "";
+        document.getElementById("pinModal").classList.add("open");
+      }
+    });
+
+    document.getElementById("btnConfirmPin").addEventListener("click", () => {
+      const typed = document.getElementById("pinInput").value.trim();
+      if (typed !== ORGANIZER_PIN) {
+        toast("PIN incorreto.");
+        return;
+      }
+      unlocked = true;
+      renderLockIcons();
+      closeAllModals("pinModal");
+      toast("Acesso do organizador liberado!");
+      if (pendingModalId) {
+        const next = pendingModalId;
+        pendingModalId = null;
+        openModalDirect(next);
+      }
+    });
+
+    document.getElementById("btnTheme").addEventListener("click", () => {
+      data.dark = !data.dark;
+      saveCache();
+      renderView();
+    });
+
+    document.getElementById("candleTrigger").addEventListener("click", () => {
+      data.candleOn = !data.candleOn;
+      saveCache();
+      renderView();
+    });
+
+    const sendShare = () => {
+      const inv = data.invite;
+      const text = encodeURIComponent(
+        `🎉 *${inv.title} - ${inv.name}*\n\n${inv.message}\n\n📅 ${fmtDate(inv.eventIso)}\n📍 ${inv.placeText}\n\n👉 Confirme aqui: ${PUBLIC_APP_URL}`
+      );
+      window.open(`https://wa.me/?text=${text}`, "_blank");
+    };
+
+    document.getElementById("btnShareMain").addEventListener("click", sendShare);
+    document.getElementById("drawerShareBtn").addEventListener("click", () => {
+      closeMenu();
+      sendShare();
+    });
+
+    document.getElementById("drawerMapBtn").addEventListener("click", () => {
+      closeMenu();
+      document.getElementById("locationSection").scrollIntoView({ behavior: "smooth" });
+    });
+
+    document.getElementById("btnCopyLink").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(data.invite.mapsUrl);
+        toast("Link copiado!");
+      } catch {
+        toast("Copie o link do mapa.");
+      }
+    });
+
+    document.getElementById("inpFont").addEventListener("change", (e) => {
+      document.documentElement.style.setProperty("--name-font", e.target.value);
+    });
+
+    document.getElementById("inpPhotoFile").addEventListener("change", (e) => {
+      const f = e.target.files[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById("inpPhoto").value = reader.result;
+        toast("Foto carregada!");
+      };
+      reader.readAsDataURL(f);
+    });
+
+    document.getElementById("btnSaveEdit").addEventListener("click", async () => {
+      if (!unlocked) return;
+      const updated = {
+        ...data.invite,
+        name: document.getElementById("inpName").value.trim() || data.invite.name,
+        nameFont: document.getElementById("inpFont").value,
+        title: document.getElementById("inpTitle").value.trim() || data.invite.title,
+        message: document.getElementById("inpMessage").value.trim(),
+        eventIso: document.getElementById("inpDate").value || data.invite.eventIso,
+        placeText: document.getElementById("inpPlace").value.trim(),
+        mapsUrl: document.getElementById("inpMaps").value.trim(),
+        lat: parseFloat(document.getElementById("inpLat").value) || data.invite.lat,
+        lng: parseFloat(document.getElementById("inpLng").value) || data.invite.lng,
+        photoUrl: document.getElementById("inpPhoto").value.trim() || data.invite.photoUrl,
+        organizerWhats: document.getElementById("inpOrgWhats").value.replace(/\D/g, "")
+      };
+      data.invite = updated;
+      saveCache();
+      renderView();
+      closeAllModals("editModal");
 
       const { error } = await sb.from("convites").upsert({
         id: "convite-principal",
@@ -1213,307 +1227,98 @@
         photo_url: updated.photoUrl,
         organizer_whats: updated.organizerWhats
       });
+      toast(error ? "Salvo localmente." : "Convite sincronizado na nuvem!");
+    });
 
+    document.getElementById("btnSendRsvp").addEventListener("click", async () => {
+      const name = document.getElementById("rsvpName").value.trim();
+      if (!name) return toast("Digite seu nome.");
+      const phone = document.getElementById("rsvpPhone").value.replace(/\D/g, "");
+      const adults = Math.max(1, parseInt(document.getElementById("rsvpAdults").value, 10) || 1);
+      const kids = Math.max(0, parseInt(document.getElementById("rsvpKids").value, 10) || 0);
+      const note = document.getElementById("rsvpNote").value.trim();
+
+      const row = { invite_id: "convite-principal", name, phone, adults, kids, note };
+      const { error } = await sb.from("convidados").insert(row);
       if (error) {
-        console.error(error);
-        showToast("Erro ao salvar no Supabase. Verifique seu login.");
+        data.guests.push({ id: String(Date.now()), ...row });
+        saveCache();
+        renderCountersAndGuests();
       } else {
-        showToast("Convite atualizado na nuvem!");
-      }
-    }
-
-    async function submitRsvp() {
-      const name = document.getElementById("guestName").value.trim();
-      const phone = document.getElementById("guestPhone").value.replace(/\D/g, "");
-      const adults = Math.max(1, parseInt(document.getElementById("guestAdults").value, 10) || 1);
-      const kids = Math.max(0, parseInt(document.getElementById("guestKids").value, 10) || 0);
-      const note = document.getElementById("guestNote").value.trim();
-
-      if (!name) return showToast("Digite seu nome para confirmar.");
-
-      const payload = {
-        invite_id: "convite-principal",
-        name,
-        phone,
-        adults,
-        kids,
-        note
-      };
-
-      const { error } = await sb.from("convidados").insert(payload);
-
-      if (error) {
-        console.error(error);
-        state.guests.push({ id: String(Date.now()), ...payload });
-        saveLocalState();
-        renderGuests();
-        showToast("Presença salva localmente.");
-      } else {
-        await syncFromSupabase();
-        showToast("Presença confirmada com sucesso!");
+        await pullSupabase();
       }
 
-      if (typeof confetti === "function") {
-        confetti({ particleCount: 90, spread: 70, origin: { y: 0.6 } });
-      }
+      if (typeof confetti === "function") confetti({ particleCount: 85, spread: 70, origin: { y: 0.65 } });
+      document.getElementById("rsvpName").value = "";
+      document.getElementById("rsvpPhone").value = "";
+      document.getElementById("rsvpAdults").value = "1";
+      document.getElementById("rsvpKids").value = "0";
+      document.getElementById("rsvpNote").value = "";
+      closeAllModals("rsvpModal");
+      toast("Presença confirmada!");
 
-      document.getElementById("guestName").value = "";
-      document.getElementById("guestPhone").value = "";
-      document.getElementById("guestAdults").value = "1";
-      document.getElementById("guestKids").value = "0";
-      document.getElementById("guestNote").value = "";
-      closeModal("rsvpModal");
-
-      const orgPhone = (state.invite.organizerWhats || "").replace(/\D/g, "");
-      if (orgPhone) {
-        const text = encodeURIComponent(
-          `Olá! Acabei de confirmar minha presença no evento *${state.invite.title} - ${state.invite.name}*!\n\n` +
-          `👤 *Nome:* ${name}\n` +
-          `👨‍👩‍👧‍👦 *Acompanhantes:* ${adults} adulto(s) e ${kids} criança(s)` +
+      const org = (data.invite.organizerWhats || "").replace(/\D/g, "");
+      if (org) {
+        const msg = encodeURIComponent(
+          `Olá! Confirmei presença em *${data.invite.title} - ${data.invite.name}*.\n👤 *Nome:* ${name}\n👥 *Adultos:* ${adults} | *Crianças:* ${kids}` +
           (note ? `\n💬 *Recado:* ${note}` : "")
         );
-        window.open(`https://wa.me/${orgPhone}?text=${text}`, "_blank");
+        window.open(`https://wa.me/${org}?text=${msg}`, "_blank");
       }
-    }
+    });
 
-    window.deleteGuest = async function (guestId) {
-      if (!isAdmin) return showToast("Apenas o organizador logado pode apagar convidados.");
-      const { error } = await sb.from("convidados").delete().eq("id", guestId);
-      if (error) {
-        console.error(error);
-        showToast("Não foi possível apagar no Supabase.");
-        return;
-      }
-      state.guests = state.guests.filter((g) => String(g.id) !== String(guestId));
-      saveLocalState();
-      renderGuests();
-      showToast("Convidado removido da lista.");
+    window.removeGuest = async function (id) {
+      if (!unlocked) return toast("Destrave o PIN primeiro.");
+      const { error } = await sb.from("convidados").delete().eq("id", id);
+      if (error) return toast("Erro ao apagar convidado.");
+      data.guests = data.guests.filter((g) => String(g.id) !== String(id));
+      saveCache();
+      renderCountersAndGuests();
+      toast("Convidado apagado.");
     };
 
-    window.removePartner = function (idx) {
-      if (!isAdmin) return;
-      state.partners.splice(idx, 1);
-      saveLocalState();
-      renderPartners();
+    window.removePartnerItem = function (idx) {
+      if (!unlocked) return;
+      data.partners.splice(idx, 1);
+      saveCache();
+      renderPartnersList();
     };
 
-    function shareInviteWhatsApp() {
-      const inv = state.invite;
-      const msg = encodeURIComponent(
-        `🎉 *Convite Especial: ${inv.title} - ${inv.name}*\n\n` +
-        `${inv.message}\n\n` +
-        `📅 *Quando:* ${formatEventDate(inv.eventIso)}\n` +
-        `📍 *Onde:* ${inv.placeText}\n\n` +
-        `👉 *Confirme sua presença aqui:* ${PUBLIC_APP_URL}`
-      );
-      window.open(`https://wa.me/?text=${msg}`, "_blank");
-    }
+    document.getElementById("filterGuest").addEventListener("input", renderCountersAndGuests);
 
-    // Eventos de UI
-    const drawer = document.getElementById("sideDrawer");
-    const backdrop = document.getElementById("drawerBackdrop");
-    const closeDrawer = () => {
-      drawer.classList.remove("open");
-      backdrop.classList.remove("open");
-    };
-
-    document.getElementById("btnOpenDrawer").addEventListener("click", () => {
-      drawer.classList.add("open");
-      backdrop.classList.add("open");
-    });
-    backdrop.addEventListener("click", closeDrawer);
-
-    document.querySelectorAll("[data-open]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        closeDrawer();
-        openModal(btn.getAttribute("data-open"));
-      });
+    document.getElementById("btnDrawWinner").addEventListener("click", () => {
+      if (!unlocked) return;
+      const list = data.guests || [];
+      if (!list.length) return toast("Nenhum convidado na lista.");
+      const pick = list[Math.floor(Math.random() * list.length)];
+      document.getElementById("raffleBox").textContent = `🎉 Sorteado(a): ${pick.name}`;
+      if (typeof confetti === "function") confetti({ particleCount: 80, spread: 65 });
     });
 
-    document.querySelectorAll("[data-close]").forEach((btn) => {
-      btn.addEventListener("click", () => closeModal(btn.getAttribute("data-close")));
+    document.getElementById("btnSavePartner").addEventListener("click", () => {
+      if (!unlocked) return;
+      const name = document.getElementById("pName").value.trim();
+      const whatsapp = document.getElementById("pWhats").value.trim();
+      const link = document.getElementById("pLink").value.trim();
+      if (!name) return toast("Informe o nome do parceiro.");
+      data.partners.push({ name, whatsapp, link });
+      saveCache();
+      renderPartnersList();
+      document.getElementById("pName").value = "";
+      document.getElementById("pWhats").value = "";
+      document.getElementById("pLink").value = "";
     });
 
-    document.getElementById("btnThemeToggle").addEventListener("click", () => {
-      state.darkMode = !state.darkMode;
-      saveLocalState();
-      renderInvite();
-    });
-
-    document.getElementById("candleBox").addEventListener("click", () => {
-      state.candleLit = !state.candleLit;
-      saveLocalState();
-      updateCandleUI();
-    });
-
-    document.getElementById("btnShareWhatsMain").addEventListener("click", shareInviteWhatsApp);
-    document.getElementById("menuShareWhats").addEventListener("click", () => {
-      closeDrawer();
-      shareInviteWhatsApp();
-    });
-
-    document.getElementById("btnCopyMaps").addEventListener("click", async () => {
-      try {
-        await navigator.clipboard.writeText(state.invite.mapsUrl);
-        showToast("Link do mapa copiado!");
-      } catch {
-        showToast("Copie o link manualmente.");
-      }
-    });
-
-    document.getElementById("btnSubmitRsvp").addEventListener("click", submitRsvp);
-    document.getElementById("btnSaveInvite").addEventListener("click", saveInviteChanges);
-    document.getElementById("guestSearchInput").addEventListener("input", renderGuests);
-
-    // Pré-visualização instantânea da fonte no editor
-    document.getElementById("editNameFont").addEventListener("change", (e) => {
-      document.documentElement.style.setProperty("--name-font", e.target.value);
-    });
-
-    // Upload de foto da galeria em base64
-    document.getElementById("editPhotoFile").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        document.getElementById("editPhotoUrl").value = reader.result;
-        showToast("Foto carregada! Clique em Salvar Alterações.");
-      };
-      reader.readAsDataURL(file);
-    });
-
-    // Autenticação do Organizador
-    const openLoginOrStatus = () => {
-      closeDrawer();
-      if (isAdmin) {
-        showToast("Modo Organizador já está ativo!");
-      } else {
-        openModal("loginModal");
-      }
-    };
-    document.getElementById("btnOrganizerLoginOpen").addEventListener("click", openLoginOrStatus);
-    document.getElementById("btnQuickAdmin").addEventListener("click", openLoginOrStatus);
-
-    document.getElementById("btnTogglePass").addEventListener("click", () => {
-      const inp = document.getElementById("adminPassword");
-      inp.type = inp.type === "password" ? "text" : "password";
-    });
-
-    document.getElementById("btnDoLogin").addEventListener("click", async () => {
-      const email = document.getElementById("adminEmail").value.trim();
-      const password = document.getElementById("adminPassword").value;
-      if (!email || !password) return showToast("Preencha e-mail e senha.");
-
-      const { data, error } = await sb.auth.signInWithPassword({ email, password });
-      if (error) {
-        console.error(error);
-        showToast("E-mail ou senha inválidos.");
-        return;
-      }
-      updateAdminUI(data.session);
-      closeModal("loginModal");
-      document.getElementById("adminPassword").value = "";
-      showToast("Bem-vindo, Organizador! Funções liberadas.");
-    });
-
-    document.getElementById("btnOrganizerLogout").addEventListener("click", async () => {
-      await sb.auth.signOut();
-      updateAdminUI(null);
-      closeDrawer();
-      showToast("Modo organizador encerrado.");
-    });
-
-    // Sorteio
-    document.getElementById("btnRunRaffle").addEventListener("click", () => {
-      if (!isAdmin) return;
-      const guests = state.guests || [];
-      if (!guests.length) return showToast("Nenhum convidado confirmado ainda.");
-      const winner = guests[Math.floor(Math.random() * guests.length)];
-      document.getElementById("raffleResult").textContent = `🎉 Sorteado(a): ${winner.name}`;
-      if (typeof confetti === "function") confetti({ particleCount: 80, spread: 60 });
-    });
-
-    // Parceiros
-    document.getElementById("btnAddPartner").addEventListener("click", () => {
-      if (!isAdmin) return;
-      const name = document.getElementById("partnerName").value.trim();
-      const whatsapp = document.getElementById("partnerWhatsapp").value.trim();
-      const web = document.getElementById("partnerWeb").value.trim();
-      if (!name) return showToast("Informe o nome do parceiro.");
-      state.partners.push({ name, whatsapp, web });
-      saveLocalState();
-      renderPartners();
-      document.getElementById("partnerName").value = "";
-      document.getElementById("partnerWhatsapp").value = "";
-      document.getElementById("partnerWeb").value = "";
-    });
-
-    // Backup / Restaurar JSON / Exportar CSV
-    document.getElementById("btnExportJson").addEventListener("click", () => {
-      if (!isAdmin) return;
-      const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "backup-convite-real.json";
-      a.click();
-    });
-
-    document.getElementById("btnImportJson").addEventListener("click", () => {
-      if (!isAdmin) return;
-      document.getElementById("jsonFileInput").click();
-    });
-
-    document.getElementById("jsonFileInput").addEventListener("change", (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          state = { ...structuredClone(DEFAULT_STATE), ...JSON.parse(reader.result) };
-          saveLocalState();
-          renderInvite();
-          renderGuests();
-          showToast("Backup restaurado!");
-        } catch {
-          showToast("Arquivo JSON inválido.");
-        }
-      };
-      reader.readAsText(file);
-    });
-
-    document.getElementById("btnExportCsv").addEventListener("click", () => {
-      if (!isAdmin) return;
-      const rows = [["Nome", "Adultos", "Criancas", "WhatsApp", "Recado"]];
-      (state.guests || []).forEach((g) => {
-        rows.push([
-          `"${(g.name || "").replace(/"/g, '""')}"`,
-          g.adults || 1,
-          g.kids || 0,
-          `"${g.phone || ""}"`,
-          `"${(g.note || "").replace(/"/g, '""')}"`
-        ]);
-      });
-      const blob = new Blob(["\uFEFF" + rows.map((r) => r.join(";")).join("\n")], { type: "text/csv;charset=utf-8;" });
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(blob);
-      a.download = "lista-convidados.csv";
-      a.click();
-    });
-
-    // Inicialização
-    (async function boot() {
-      renderInvite();
-      renderGuests();
-      initMap();
-      updateCountdown();
-      setInterval(updateCountdown, 1000);
-
-      const { data } = await sb.auth.getSession();
-      updateAdminUI(data.session);
-      sb.auth.onAuthStateChange((_event, session) => updateAdminUI(session));
-
-      await syncFromSupabase();
-      setupRealtime();
+    (async function init() {
+      renderView();
+      setupMap();
+      tickTimer();
+      setInterval(tickTimer, 1000);
+      await pullSupabase();
+      sb.channel("convite-real-live")
+        .on("postgres_changes", { event: "*", schema: "public", table: "convites" }, () => pullSupabase())
+        .on("postgres_changes", { event: "*", schema: "public", table: "convidados" }, () => pullSupabase())
+        .subscribe();
     })();
   </script>
 </body>
