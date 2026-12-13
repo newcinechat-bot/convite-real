@@ -1,0 +1,3676 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Convite Real - App de Convites</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-pastel: #fdf2f8;
+      --shell-bg: linear-gradient(180deg, #fff5fa 0%, #fdf2f8 58%, #f5f3ff 100%);
+      --card-bg: rgba(255, 255, 255, 0.96);
+      --card-border: rgba(236, 72, 153, 0.14);
+      --text-main: #1f1629;
+      --text-muted: #5b4d6b;
+      --title-accent: #311d47;
+      --chip-bg: rgba(253, 242, 248, 0.92);
+      --chip-border: rgba(219, 39, 119, 0.2);
+      --drawer-bg: #ffffff;
+      --drawer-text: #1f1629;
+      --drawer-border: rgba(124, 58, 237, 0.12);
+      --input-bg: #ffffff;
+      --input-border: rgba(168, 85, 247, 0.28);
+      --header-start: #db2777;
+      --header-mid: #a855f7;
+      --header-end: #7c3aed;
+    }
+
+    body.modo-escuro {
+      --bg-pastel: #140d1d;
+      --shell-bg: linear-gradient(180deg, #1b1128 0%, #150e20 60%, #110b19 100%);
+      --card-bg: rgba(34, 23, 50, 0.95);
+      --card-border: rgba(216, 180, 254, 0.16);
+      --text-main: #f5effb;
+      --text-muted: #c8b6da;
+      --title-accent: #f3d5ff;
+      --chip-bg: rgba(88, 28, 135, 0.34);
+      --chip-border: rgba(236, 72, 153, 0.35);
+      --drawer-bg: #1d132b;
+      --drawer-text: #f3e8ff;
+      --drawer-border: rgba(216, 180, 254, 0.15);
+      --input-bg: #27193a;
+      --input-border: rgba(216, 180, 254, 0.28);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Poppins', -apple-system, BlinkMacSystemFont, sans-serif;
+      margin: 0;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at top left, rgba(236, 72, 153, 0.16), transparent 55%),
+        radial-gradient(circle at bottom right, rgba(124, 58, 237, 0.16), transparent 55%),
+        var(--bg-pastel);
+      color: var(--text-main);
+      overflow-x: hidden;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .mobile-shell {
+      width: 100%;
+      max-width: 440px;
+      margin: 0 auto;
+      min-height: 100vh;
+      background: var(--shell-bg);
+      position: relative;
+      z-index: 1;
+      overflow-x: hidden;
+      transition: background 0.3s ease;
+    }
+
+    @media (min-width: 520px) {
+      body {
+        padding: 20px 16px 36px;
+        display: flex;
+        justify-content: center;
+        align-items: flex-start;
+      }
+
+      .mobile-shell {
+        min-height: auto;
+        border-radius: 38px;
+        box-shadow: 0 24px 60px rgba(88, 28, 135, 0.22), 0 0 0 8px rgba(255, 255, 255, 0.45);
+        padding-bottom: 24px;
+      }
+
+      body.modo-escuro .mobile-shell {
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 8px rgba(168, 85, 247, 0.14);
+      }
+    }
+
+    /* Cabeçalho superior em degradê rosa/roxo com onda na base */
+    .hero-header {
+      position: relative;
+      z-index: 30;
+      background: linear-gradient(105deg, var(--header-start) 0%, var(--header-mid) 52%, var(--header-end) 100%);
+      color: #ffffff;
+      padding: 15px 16px 36px;
+      border-bottom-left-radius: 54% 24px;
+      border-bottom-right-radius: 54% 24px;
+      box-shadow: 0 10px 24px rgba(124, 58, 237, 0.22);
+      transition: background 0.35s ease;
+    }
+
+    .nome-cursivo {
+      font-family: 'Great Vibes', cursive;
+      font-size: clamp(3.15rem, 14.2vw, 4.35rem);
+      line-height: 1.08;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1), filter 0.35s ease;
+      word-break: break-word;
+    }
+
+    .nome-cursivo.animando {
+      transform: scale(1.09) rotate(-2deg);
+      filter: drop-shadow(0 6px 14px rgba(219, 39, 119, 0.42));
+    }
+
+    /* Foto em destaque ampla com movimento 3D contínuo e interativo */
+    .foto-3d-palco {
+      perspective: 1000px;
+      width: 204px;
+      height: 204px;
+      margin: 4px auto 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      touch-action: pan-y;
+      cursor: pointer;
+    }
+
+    .foto-3d-halo-orbital {
+      position: absolute;
+      inset: 6px;
+      border-radius: 9999px;
+      background: conic-gradient(
+        from 0deg,
+        rgba(236, 72, 153, 0.35),
+        rgba(250, 204, 21, 0.58),
+        rgba(168, 85, 247, 0.4),
+        rgba(236, 72, 153, 0.35)
+      );
+      filter: blur(10px);
+      animation: girarBrilhoOrbital 7s linear infinite;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .foto-3d-card {
+      width: 186px;
+      height: 186px;
+      position: relative;
+      transform-style: preserve-3d;
+      transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) rotateZ(var(--rz, 0deg)) scale(var(--sc, 1));
+      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 2;
+    }
+
+    .foto-3d-card.flutuando {
+      animation: flutuarOrbital3D 6.4s ease-in-out infinite;
+    }
+
+    .foto-3d-card.impulso-giro {
+      animation: impulsoGiro3D 0.85s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    @keyframes girarBrilhoOrbital {
+      0% { transform: rotate(0deg) scale(0.97); }
+      50% { transform: rotate(180deg) scale(1.04); }
+      100% { transform: rotate(360deg) scale(0.97); }
+    }
+
+    @keyframes flutuarOrbital3D {
+      0% { transform: rotateX(6deg) rotateY(-10deg) rotateZ(-1.5deg) translateY(0px) scale(1); }
+      25% { transform: rotateX(-5deg) rotateY(9deg) rotateZ(1.5deg) translateY(-5px) scale(1.02); }
+      50% { transform: rotateX(7deg) rotateY(11deg) rotateZ(-1deg) translateY(-2px) scale(1.03); }
+      75% { transform: rotateX(-6deg) rotateY(-9deg) rotateZ(1.2deg) translateY(-6px) scale(1.015); }
+      100% { transform: rotateX(6deg) rotateY(-10deg) rotateZ(-1.5deg) translateY(0px) scale(1); }
+    }
+
+    @keyframes impulsoGiro3D {
+      0% { transform: rotateY(0deg) rotateX(0deg) scale(1); }
+      45% { transform: rotateY(190deg) rotateX(10deg) scale(1.1); }
+      100% { transform: rotateY(360deg) rotateX(0deg) scale(1); }
+    }
+
+    .particula-dourada-foto {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, #fef08a 0%, #f59e0b 70%, #db2777 100%);
+      box-shadow: 0 0 8px rgba(250, 204, 21, 0.9);
+      pointer-events: none;
+      z-index: 15;
+      animation: explodirParticulaDourada 0.8s ease-out forwards;
+    }
+
+    @keyframes explodirParticulaDourada {
+      0% { opacity: 1; transform: translate(0, 0) scale(1); }
+      100% { opacity: 0; transform: translate(var(--tx, 0px), var(--ty, -40px)) scale(0.25); }
+    }
+
+    .avatar-circulo {
+      width: 158px;
+      height: 158px;
+      border-radius: 9999px;
+      overflow: hidden;
+      border: 4px solid #e6be58;
+      box-shadow:
+        0 14px 28px rgba(124, 58, 237, 0.24),
+        0 0 0 3px rgba(255, 255, 255, 0.85),
+        inset 0 0 0 2px rgba(212, 175, 55, 0.45);
+      background: #ffffff;
+      position: relative;
+      z-index: 2;
+      transform: translateZ(18px);
+    }
+
+    .ornamento-floral {
+      position: absolute;
+      inset: -4px;
+      width: calc(100% + 8px);
+      height: calc(100% + 8px);
+      pointer-events: none;
+      z-index: 3;
+      transform: translateZ(30px);
+    }
+
+    .cartao-branco {
+      background: var(--card-bg);
+      border-radius: 24px;
+      box-shadow: 0 10px 26px rgba(124, 58, 237, 0.08);
+      border: 1px solid var(--card-border);
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .chip-suave {
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+    }
+
+    /* Empilhamento isolado no container do mapa para nunca sobrepor modais ou menus */
+    .mapa-container-cartao {
+      position: relative;
+      isolation: isolate;
+      z-index: 1;
+      height: 142px;
+      width: 100%;
+      border-radius: 16px;
+      overflow: hidden;
+      margin-top: 10px;
+      border: 1px solid rgba(219, 39, 119, 0.22);
+    }
+
+    #mapa {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mapa-expandido-wrapper {
+      position: relative;
+      isolation: isolate;
+      z-index: 1;
+      width: 100%;
+      height: 215px;
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid rgba(124, 58, 237, 0.25);
+    }
+
+    #mapaExpandido {
+      width: 100%;
+      height: 100%;
+      position: relative;
+      z-index: 1;
+    }
+
+    .mapa-container-cartao .leaflet-pane,
+    .mapa-container-cartao .leaflet-top,
+    .mapa-container-cartao .leaflet-bottom,
+    .mapa-expandido-wrapper .leaflet-pane,
+    .mapa-expandido-wrapper .leaflet-top,
+    .mapa-expandido-wrapper .leaflet-bottom {
+      z-index: 5 !important;
+    }
+
+    .btn-ver-rota {
+      position: absolute;
+      right: 10px;
+      bottom: 10px;
+      z-index: 10;
+      background: linear-gradient(90deg, #db2777 0%, #7c3aed 100%);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 9999px;
+      box-shadow: 0 6px 14px rgba(124, 58, 237, 0.36);
+      border: 1px solid rgba(255, 255, 255, 0.38);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-ver-rota:active {
+      transform: scale(0.95);
+    }
+
+    .btn-copiar-mapa-mini {
+      position: absolute;
+      left: 10px;
+      bottom: 10px;
+      z-index: 10;
+      background: rgba(31, 22, 41, 0.84);
+      backdrop-filter: blur(4px);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 6px 11px;
+      border-radius: 9999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-copiar-mapa-mini:active {
+      transform: scale(0.95);
+    }
+
+    .btn-pilula-gradiente {
+      background: linear-gradient(90deg, #db2777 0%, #a855f7 52%, #7c3aed 100%);
+      color: #ffffff;
+      border-radius: 9999px;
+      box-shadow: 0 10px 22px rgba(168, 85, 247, 0.32);
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+
+    .btn-pilula-gradiente:active {
+      transform: scale(0.98);
+      filter: brightness(0.97);
+    }
+
+    /* Vela 3D acesa sobre bolo quadrado 3D */
+    .cena-bolo-vela-3d {
+      perspective: 720px;
+      width: 96px;
+      height: 118px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      position: relative;
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .pavio-3d {
+      width: 2.5px;
+      height: 8px;
+      background: linear-gradient(180deg, #27272a 0%, #52525b 100%);
+      border-radius: 9999px;
+      margin: 0 auto -1px;
+      position: relative;
+      z-index: 6;
+    }
+
+    .chama-3d-wrapper {
+      position: relative;
+      width: 22px;
+      height: 30px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      transform-origin: bottom center;
+      transition: opacity 0.65s ease, transform 0.65s ease;
+      z-index: 7;
+    }
+
+    .chama-3d {
+      width: 15px;
+      height: 25px;
+      border-radius: 50% 50% 50% 50% / 65% 65% 35% 35%;
+      background: radial-gradient(ellipse at 50% 78%, #ffffff 0%, #fef08a 38%, #f59e0b 72%, #ea580c 100%);
+      box-shadow:
+        0 0 14px 4px rgba(251, 191, 36, 0.78),
+        0 0 26px 8px rgba(249, 115, 22, 0.35);
+      transform-origin: bottom center;
+      animation: oscilarChama3D 1.8s ease-in-out infinite;
+    }
+
+    .halo-chama {
+      position: absolute;
+      bottom: 58px;
+      width: 34px;
+      height: 34px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(253, 224, 71, 0.45) 0%, rgba(251, 146, 60, 0.14) 55%, transparent 75%);
+      pointer-events: none;
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      animation: pulsarHalo 2.2s ease-in-out infinite;
+    }
+
+    .fumaca-apagada {
+      position: absolute;
+      bottom: 66px;
+      left: 50%;
+      width: 10px;
+      height: 24px;
+      margin-left: -5px;
+      border-radius: 9999px;
+      background: linear-gradient(180deg, rgba(209, 213, 219, 0.05) 0%, rgba(156, 163, 175, 0.7) 60%, rgba(229, 231, 235, 0) 100%);
+      filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      z-index: 8;
+    }
+
+    .vela-apagada .chama-3d-wrapper,
+    .vela-apagada .halo-chama {
+      opacity: 0;
+      transform: scale(0.15);
+      pointer-events: none;
+    }
+
+    .vela-apagada .fumaca-apagada {
+      animation: subirFumaca 2.6s ease-out infinite;
+    }
+
+    .vela-palito-3d {
+      width: 10px;
+      height: 22px;
+      border-radius: 5px;
+      background: repeating-linear-gradient(
+        135deg,
+        #fff5f8 0px,
+        #fff5f8 4px,
+        #ec4899 4px,
+        #ec4899 8px
+      );
+      box-shadow: 0 3px 6px rgba(131, 24, 67, 0.22);
+      position: relative;
+      z-index: 5;
+    }
+
+    .bolo-quadrado-3d {
+      position: relative;
+      width: 72px;
+      height: 44px;
+      margin-top: -2px;
+      transform-style: preserve-3d;
+      transform: rotateX(12deg) rotateY(-10deg);
+      z-index: 4;
+    }
+
+    .bolo-topo-quadrado {
+      position: relative;
+      width: 66px;
+      height: 16px;
+      margin: 0 auto;
+      border-radius: 6px;
+      background: linear-gradient(135deg, #fbcfe8 0%, #f472b6 55%, #c084fc 100%);
+      border: 1.5px solid rgba(255, 255, 255, 0.85);
+      box-shadow: 0 2px 6px rgba(124, 58, 237, 0.2);
+      z-index: 3;
+    }
+
+    .bolo-corpo-quadrado {
+      position: relative;
+      width: 68px;
+      height: 28px;
+      margin: -4px auto 0;
+      border-radius: 4px 4px 10px 10px;
+      background: linear-gradient(90deg, #f9a8d4 0%, #ec4899 58%, #9333ea 100%);
+      box-shadow:
+        inset 0 4px 0 rgba(255, 255, 255, 0.45),
+        0 8px 16px rgba(88, 28, 135, 0.26);
+      z-index: 2;
+    }
+
+    .bolo-base-quadrada {
+      width: 82px;
+      height: 8px;
+      margin: -2px auto 0;
+      border-radius: 9999px;
+      background: linear-gradient(90deg, #e2e8f0 0%, #f8fafc 50%, #cbd5e1 100%);
+      box-shadow: 0 5px 10px rgba(30, 27, 75, 0.22);
+    }
+
+    @keyframes oscilarChama3D {
+      0%, 100% { transform: rotateY(-10deg) rotateZ(-2.5deg) scaleX(0.96) scaleY(1); }
+      35% { transform: rotateY(14deg) rotateZ(3deg) scaleX(1.04) scaleY(1.06); }
+      70% { transform: rotateY(-8deg) rotateZ(-1.5deg) scaleX(0.98) scaleY(0.95); }
+    }
+
+    @keyframes pulsarHalo {
+      0%, 100% { transform: scale(0.94); opacity: 0.78; }
+      50% { transform: scale(1.14); opacity: 1; }
+    }
+
+    @keyframes subirFumaca {
+      0% { opacity: 0; transform: translateY(6px) scale(0.6); }
+      35% { opacity: 0.75; transform: translateY(-8px) translateX(3px) scale(1); }
+      100% { opacity: 0; transform: translateY(-28px) translateX(-4px) scale(1.35); }
+    }
+
+    /* Drawer lateral estilo hambúrguer com z-index acima do mapa e modais */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(24, 15, 36, 0.56);
+      backdrop-filter: blur(3px);
+      z-index: 1050;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.aberto {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .menu-hamburguer-drawer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: min(86vw, 332px);
+      height: 100vh;
+      background: var(--drawer-bg);
+      color: var(--drawer-text);
+      z-index: 1100;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.3s ease, color 0.3s ease;
+      box-shadow: 12px 0 36px rgba(31, 22, 41, 0.32);
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+
+    .menu-hamburguer-drawer.aberto {
+      transform: translateX(0);
+    }
+
+    /* Modais com z-index acima do drawer e muito acima do mapa isolado */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1200;
+      background: rgba(15, 10, 26, 0.62);
+      backdrop-filter: blur(3px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .modal-overlay {
+        align-items: center;
+      }
+    }
+
+    .modal-overlay.hidden {
+      display: none !important;
+    }
+
+    .campo-form {
+      background: var(--input-bg);
+      color: var(--text-main);
+      border: 1px solid var(--input-border);
+    }
+
+    #canvasConfetes {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 1500;
+    }
+
+    .toast-notificacao {
+      position: fixed;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%) translateY(16px);
+      width: min(90vw, 400px);
+      background: #1f1629;
+      color: #ffffff;
+      padding: 12px 16px;
+      border-radius: 18px;
+      font-size: 0.82rem;
+      line-height: 1.35;
+      text-align: center;
+      box-shadow: 0 14px 32px rgba(31, 22, 41, 0.36);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease, transform 0.22s ease;
+      z-index: 1400;
+    }
+
+    .toast-notificacao.visivel {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="mobile-shell" id="appShell">
+
+    <!-- Cabeçalho superior em degradê rosa/roxo com recorte curvo na base -->
+    <header class="hero-header">
+      <div class="flex items-center justify-between">
+        <button
+          type="button"
+          id="btnMenuHamburguer"
+          onclick="abrirMenuHamburguer()"
+          aria-label="Abrir menu principal"
+          class="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition"
+        >
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+
+        <h1 class="text-base sm:text-lg font-bold tracking-wide text-center m-0">Convite Real</h1>
+
+        <button
+          type="button"
+          onclick="compartilharConvite()"
+          aria-label="Compartilhar convite"
+          class="w-10 h-10 rounded-full flex items-center justify-center text-white hover:bg-white/15 active:scale-95 transition"
+        >
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 12v7a1 1 0 001 1h14a1 1 0 001-1v-7M16 6l-4-4-4 4M12 2v13" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 1: TELA PRINCIPAL DO CONVITE                                    -->
+    <!-- ===================================================================== -->
+    <main id="vistaConvite" class="px-4 pt-2 pb-5 space-y-3.5">
+
+      <!-- Nome em caligrafia cursiva -->
+      <div class="text-center pt-0.5">
+        <div
+          id="nomeDisplay"
+          role="button"
+          tabindex="0"
+          onclick="animarNomeEspecial()"
+          onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();animarNomeEspecial();}"
+          class="nome-cursivo bg-gradient-to-r from-[#db2777] via-[#c026d3] to-[#7c3aed] bg-clip-text text-transparent"
+          title="Toque no nome para ver a mensagem especial"
+        >
+          Silvia Helena
+        </div>
+      </div>
+
+      <!-- Foto em destaque ampla com movimento 3D contínuo, interativo e giro ao toque -->
+      <div
+        class="foto-3d-palco"
+        id="palcoFoto3D"
+        role="button"
+        tabindex="0"
+        onclick="ativarImpulsoFoto3D()"
+        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();ativarImpulsoFoto3D();}"
+        aria-label="Foto em destaque em 3D — toque para girar"
+        title="Toque ou mova sobre a foto para efeito 3D"
+      >
+        <div class="foto-3d-halo-orbital" aria-hidden="true"></div>
+        <div class="foto-3d-card flutuando" id="cardFoto3D">
+          <svg class="ornamento-floral" viewBox="0 0 200 200" fill="none" aria-hidden="true">
+            <path d="M36 142 C16 114, 16 74, 40 44" stroke="#d4af37" stroke-width="1.6" stroke-linecap="round" opacity="0.9" />
+            <ellipse cx="25" cy="120" rx="8" ry="3.8" transform="rotate(-40 25 120)" fill="#e6be58" opacity="0.9" />
+            <ellipse cx="20" cy="96" rx="8.5" ry="4" transform="rotate(-12 20 96)" fill="#e6be58" opacity="0.9" />
+            <ellipse cx="24" cy="72" rx="8" ry="3.8" transform="rotate(18 24 72)" fill="#e6be58" opacity="0.9" />
+            <circle cx="34" cy="52" r="3.4" fill="#e6be58" opacity="0.95" />
+
+            <path d="M164 142 C184 114, 184 74, 160 44" stroke="#d4af37" stroke-width="1.6" stroke-linecap="round" opacity="0.9" />
+            <ellipse cx="175" cy="120" rx="8" ry="3.8" transform="rotate(40 175 120)" fill="#e6be58" opacity="0.9" />
+            <ellipse cx="180" cy="96" rx="8.5" ry="4" transform="rotate(12 180 96)" fill="#e6be58" opacity="0.9" />
+            <ellipse cx="176" cy="72" rx="8" ry="3.8" transform="rotate(-18 176 72)" fill="#e6be58" opacity="0.9" />
+            <circle cx="166" cy="52" r="3.4" fill="#e6be58" opacity="0.95" />
+            <circle cx="100" cy="12" r="2.6" fill="#d4af37" opacity="0.8" />
+          </svg>
+
+          <div class="avatar-circulo">
+            <img
+              id="fotoHomenageadoImg"
+              alt="Foto do homenageado"
+              class="w-full h-full object-cover hidden"
+            >
+            <div id="avatarHomenageadoFallback" class="w-full h-full flex items-center justify-center bg-gradient-to-b from-pink-50 via-fuchsia-50 to-purple-100">
+              <svg class="w-24 h-24" viewBox="0 0 96 96" fill="none" aria-hidden="true">
+                <circle cx="48" cy="34" r="16" fill="#f472b6" opacity="0.65" />
+                <path d="M20 82 C22 62, 34 54, 48 54 C62 54, 74 62, 76 82" fill="#c084fc" opacity="0.65" />
+                <circle cx="48" cy="18" r="4.5" fill="#e6be58" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modalidade, idade e mensagem do convite -->
+      <div class="text-center px-2">
+        <div class="inline-flex items-center justify-center gap-2 flex-wrap">
+          <h2 id="modalidadeDisplay" style="color: var(--title-accent);" class="text-2xl font-bold tracking-tight m-0">
+            Aniversário
+          </h2>
+          <span
+            id="idadeBadgeDisplay"
+            class="hidden px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-pink-100 text-pink-800 border border-pink-200"
+          ></span>
+        </div>
+
+        <p id="mensagemDisplay" style="color: var(--text-muted);" class="text-xs mt-1.5 leading-relaxed">
+          Venha celebrar comigo esse dia tão especial! Sua presença é o melhor presente!
+        </p>
+      </div>
+
+      <!-- Vela 3D acesa sobre bolo quadrado 3D + contagem regressiva até o dia 31 às 19:00 -->
+      <section id="cartaoVela3D" class="cartao-branco p-3.5" aria-label="Vela 3D sobre bolo quadrado e contagem regressiva">
+        <div class="flex items-center gap-3">
+          <div
+            class="cena-bolo-vela-3d"
+            id="cenaVela3D"
+            role="button"
+            tabindex="0"
+            onclick="alternarSoprarVela()"
+            onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();alternarSoprarVela();}"
+            title="Toque para assoprar ou reacender a vela"
+            aria-label="Vela sobre bolo quadrado — toque para soprar ou acender"
+          >
+            <div class="fumaca-apagada"></div>
+            <div class="halo-chama"></div>
+            <div class="chama-3d-wrapper" id="chamaWrapper">
+              <div class="chama-3d" id="chama3D"></div>
+            </div>
+            <div class="pavio-3d"></div>
+            <div class="vela-palito-3d"></div>
+            <div class="bolo-quadrado-3d">
+              <div class="bolo-topo-quadrado"></div>
+              <div class="bolo-corpo-quadrado"></div>
+            </div>
+            <div class="bolo-base-quadrada"></div>
+          </div>
+
+          <div class="flex-1 min-w-0">
+            <div class="flex items-center justify-between gap-1">
+              <span id="statusVelaLabel" class="text-[11px] font-extrabold uppercase tracking-wider text-pink-600">
+                🕯️ Vela acesa
+              </span>
+              <button
+                type="button"
+                onclick="alternarSoprarVela()"
+                class="text-[10px] font-bold px-2 py-0.5 rounded-full chip-suave text-purple-600"
+              >
+                💨 Soprar / Acender
+              </button>
+            </div>
+
+            <p id="destaqueHorasTexto" class="text-xs font-bold mt-1 mb-2 leading-snug">
+              Faltam <span id="horasDestaqueNum" class="text-purple-600 font-extrabold">0</span> horas para a vela apagar
+            </p>
+
+            <div class="grid grid-cols-4 gap-1.5 text-center">
+              <div class="chip-suave rounded-xl py-1.5 px-1">
+                <div id="cdDias" class="text-sm font-extrabold">00</div>
+                <div class="text-[10px] opacity-70 font-medium">dias</div>
+              </div>
+              <div class="chip-suave rounded-xl py-1.5 px-1">
+                <div id="cdHoras" class="text-sm font-extrabold text-purple-600">00</div>
+                <div class="text-[10px] opacity-70 font-medium">horas</div>
+              </div>
+              <div class="chip-suave rounded-xl py-1.5 px-1">
+                <div id="cdMinutos" class="text-sm font-extrabold">00</div>
+                <div class="text-[10px] opacity-70 font-medium">min</div>
+              </div>
+              <div class="chip-suave rounded-xl py-1.5 px-1">
+                <div id="cdSegundos" class="text-sm font-extrabold text-pink-600">00</div>
+                <div class="text-[10px] opacity-70 font-medium">seg</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Cartão Data, Local, Link do Maps, Mapa Interativo Leaflet Isolado e botões Copiar Link / Ver rota -->
+      <section class="cartao-branco p-3.5" aria-label="Data e localização da festa">
+        <div class="flex items-center justify-between gap-2 text-[13px] font-semibold">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <svg class="w-4 h-4 text-[#7c3aed] shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <path stroke-linecap="round" d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            <span id="dataDisplay" class="truncate">Qui, 31 de Dez • 19:00</span>
+          </div>
+          <span id="badgeSyncCartao" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-700 shrink-0">
+            📍 Ponto Exato
+          </span>
+        </div>
+
+        <div class="flex items-start gap-2.5 text-[12px] font-medium mt-2" style="color: var(--text-muted);">
+          <svg class="w-4 h-4 text-[#db2777] shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5A2.5 2.5 0 1114.5 9 2.5 2.5 0 0112 11.5z" />
+          </svg>
+          <span id="localDisplay" class="leading-snug line-clamp-2">Itapoã Parque (Itapoã), Brasília - DF • Coordenadas Exatas (-15.743165, -47.695735)</span>
+        </div>
+
+        <div class="mt-2 chip-suave rounded-xl px-2.5 py-1.5 flex items-center justify-between gap-2">
+          <span id="linkMapsCartaoPreview" class="text-[11px] font-semibold text-purple-700 truncate flex-1">
+            https://maps.app.goo.gl/ANvY2ZqTxUsQpm2E8
+          </span>
+          <button
+            type="button"
+            onclick="copiarLinkLocalizacao()"
+            class="px-2.5 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-bold shrink-0 active:scale-95 transition"
+          >
+            📋 Copiar Link
+          </button>
+        </div>
+
+        <div class="mapa-container-cartao">
+          <div id="mapa"></div>
+          <button
+            type="button"
+            onclick="copiarLinkLocalizacao()"
+            class="btn-copiar-mapa-mini"
+            title="Copiar link do Google Maps para colar no GPS"
+          >
+            📋 Copiar Maps
+          </button>
+          <button
+            type="button"
+            onclick="abrirNoMaps()"
+            class="btn-ver-rota"
+          >
+            Ver rota
+          </button>
+        </div>
+      </section>
+
+      <!-- Cartão Convidados Confirmados + Botão Confirmar Presença -->
+      <section class="cartao-branco p-3.5 text-center" aria-label="Convidados confirmados">
+        <div class="text-[13.5px] font-bold mb-2.5">
+          Convidados — <span id="qtdConfirmadosTexto">0</span> confirmados
+        </div>
+
+        <div id="faixaAvatares" class="flex items-start justify-center gap-3.5 px-1 min-h-[58px]"></div>
+
+        <button
+          type="button"
+          onclick="abrirModalConfirmacao()"
+          class="btn-pilula-gradiente w-full py-3 px-5 mt-3.5 font-bold text-sm tracking-wide cursor-pointer"
+        >
+          Confirmar Presença
+        </button>
+      </section>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 2: EDITAR CONVITE (MODALIDADES, TEMA LIVRE, IDADE, LINK MAPS)   -->
+    <!-- ===================================================================== -->
+    <section id="vistaEditar" class="px-4 pt-3 pb-6 hidden" aria-label="Editar convite">
+      <div class="cartao-branco p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold m-0">✏️ Editar Convite</h2>
+          <button type="button" onclick="alternarAba('convite')" class="text-xs font-bold text-pink-600 underline">
+            Ver convite
+          </button>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold mb-1.5">Modalidades sugeridas</label>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="setModalidade('Aniversário', '🎂')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-pink-600 text-white">🎂 Aniversário</button>
+            <button type="button" onclick="setModalidade('Casamento', '💍')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-purple-600 text-white">💍 Casamento</button>
+            <button type="button" onclick="setModalidade('15 Anos', '👑')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-amber-400 text-gray-900">👑 15 Anos</button>
+            <button type="button" onclick="setModalidade('Batizado', '👶')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">👶 Batizado</button>
+            <button type="button" onclick="setModalidade('Chá de Bebê', '🍼')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-pink-100 text-pink-900">🍼 Chá de Bebê</button>
+            <button type="button" onclick="setModalidade('Formatura', '🎓')" class="py-2 px-2.5 rounded-xl text-xs font-bold bg-purple-100 text-purple-900">🎓 Formatura</button>
+          </div>
+          <p class="text-xs mt-1.5 opacity-80">Tema ativo: <strong id="modalidadeAtualLabel">Aniversário 🎂</strong></p>
+        </div>
+
+        <div class="flex gap-2">
+          <input
+            id="inputTemaLivre"
+            type="text"
+            maxlength="50"
+            placeholder="Tema livre (ex: Safari, Bodas, Neon)"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();aplicarTemaLivre();}"
+            class="campo-form flex-1 min-w-0 px-3 py-2 rounded-xl text-xs"
+          >
+          <button type="button" onclick="aplicarTemaLivre()" class="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold shrink-0">
+            Aplicar
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div class="col-span-2">
+            <label for="inputNome" class="block text-xs font-bold mb-1">Nome de quem comemora *</label>
+            <input id="inputNome" type="text" maxlength="60" oninput="sincronizarCamposConvite()" class="campo-form w-full px-3 py-2.5 rounded-xl text-sm">
+          </div>
+
+          <div>
+            <label for="inputIdade" class="block text-xs font-bold mb-1">Idade</label>
+            <input id="inputIdade" type="number" min="0" max="120" placeholder="Ex: 5" oninput="sincronizarCamposConvite()" class="campo-form w-full px-3 py-2.5 rounded-xl text-sm">
+          </div>
+        </div>
+
+        <div>
+          <label for="inputFotoHomenageado" class="block text-xs font-bold mb-1">Foto em destaque da galeria (comprimida automaticamente)</label>
+          <input id="inputFotoHomenageado" type="file" accept="image/*" class="campo-form w-full px-2.5 py-2 rounded-xl text-xs">
+          <button type="button" onclick="removerFotoHomenageado()" class="text-[11px] font-bold text-rose-500 underline mt-1">
+            Usar avatar ilustrado padrão
+          </button>
+        </div>
+
+        <div>
+          <label for="inputDataHora" class="block text-xs font-bold mb-1">Data e Hora (contagem da vela até o dia 31 às 19:00)</label>
+          <input id="inputDataHora" type="datetime-local" onchange="sincronizarCamposConvite()" class="campo-form w-full px-3 py-2.5 rounded-xl text-sm">
+          <button type="button" onclick="definirAlvoDia31As19()" class="text-[11px] font-bold text-purple-500 underline mt-1">
+            Definir alvo para o próximo dia 31 às 19:00
+          </button>
+        </div>
+
+        <div class="space-y-1.5">
+          <label for="inputLocal" class="block text-xs font-bold">Nome ou Endereço Descritivo do Local</label>
+          <input
+            id="inputLocal"
+            type="text"
+            maxlength="220"
+            oninput="sincronizarCamposConvite()"
+            placeholder="Ex: Salão de Festas / Quadra / Bairro"
+            class="campo-form w-full px-3 py-2.5 rounded-xl text-sm"
+          >
+        </div>
+
+        <div class="chip-suave rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="inputLinkMapsEditor" class="block text-xs font-bold text-purple-700">
+              🔗 Link de Geolocalização / Google Maps
+            </label>
+            <span id="statusSyncEditor" class="text-[10px] font-bold text-emerald-600">📍 Coordenadas Travadas</span>
+          </div>
+
+          <input
+            id="inputLinkMapsEditor"
+            type="text"
+            maxlength="400"
+            oninput="aoColarOuEditarLinkMaps('editor')"
+            placeholder="Cole o link do Google Maps ou coordenadas (lat, lng)"
+            class="campo-form w-full px-3 py-2 rounded-xl text-xs"
+          >
+
+          <p class="text-[10px] opacity-80 m-0 leading-snug">
+            Cole links do Google Maps ou coordenadas (ex: -15.743165, -47.695735). Se houver coordenadas no texto, o pino do mapa atualiza automaticamente.
+          </p>
+
+          <div class="flex items-center justify-between gap-2 pt-0.5">
+            <button
+              type="button"
+              onclick="copiarLinkLocalizacao()"
+              class="px-3 py-1.5 rounded-xl bg-purple-600 text-white text-[11px] font-bold"
+            >
+              📋 Copiar Link do Mapa
+            </button>
+            <span class="text-[10px] opacity-80">
+              Lat: <strong id="latEditorTxt">-15.743165</strong> | Lng: <strong id="lngEditorTxt">-47.695735</strong>
+            </span>
+          </div>
+        </div>
+
+        <div>
+          <label for="inputMensagem" class="block text-xs font-bold mb-1">Mensagem do Convite</label>
+          <textarea id="inputMensagem" rows="2" maxlength="260" oninput="sincronizarCamposConvite()" class="campo-form w-full px-3 py-2.5 rounded-xl text-sm"></textarea>
+        </div>
+
+        <div>
+          <label for="inputPresente" class="block text-xs font-bold mb-1">Lista de Presentes / Sugestão</label>
+          <input id="inputPresente" type="text" maxlength="140" placeholder="Ex: Brinquedos, livros ou PIX" oninput="sincronizarCamposConvite()" class="campo-form w-full px-3 py-2.5 rounded-xl text-sm">
+        </div>
+
+        <button type="button" onclick="salvarConvite()" class="btn-pilula-gradiente w-full py-3 font-bold text-sm">
+          💾 Salvar Convite e Localização
+        </button>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 3: MAPA INTERATIVO & COMPARTILHAMENTO DE LINK DE LOCALIZAÇÃO    -->
+    <!-- ===================================================================== -->
+    <section id="vistaMapa" class="px-4 pt-3 pb-6 hidden" aria-label="Mapa e localização">
+      <div class="cartao-branco p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold m-0">📍 Mapa & Link de Localização</h2>
+          <button type="button" onclick="alternarAba('convite')" class="text-xs font-bold text-pink-600 underline">
+            Ver convite
+          </button>
+        </div>
+
+        <div id="statusSyncMapa" class="chip-suave rounded-xl px-3 py-2 text-xs font-bold text-emerald-700">
+          📍 Ponto Exato Definido (-15.743165, -47.695735)
+        </div>
+
+        <div class="chip-suave rounded-2xl p-3 space-y-2">
+          <label for="inputLinkMapsVistaMapa" class="block text-xs font-bold text-purple-700">
+            🔗 Link do Google Maps (cole o seu ou copie para o GPS)
+          </label>
+          <div class="flex gap-1.5">
+            <input
+              id="inputLinkMapsVistaMapa"
+              type="text"
+              maxlength="400"
+              oninput="aoColarOuEditarLinkMaps('mapa')"
+              placeholder="Cole o link do Google Maps ou lat, lng"
+              class="campo-form flex-1 min-w-0 px-3 py-2 rounded-xl text-xs"
+            >
+            <button
+              type="button"
+              onclick="copiarLinkLocalizacao()"
+              class="px-3 py-2 rounded-xl bg-purple-600 text-white text-xs font-bold shrink-0"
+            >
+              📋 Copiar
+            </button>
+          </div>
+          <div class="flex gap-1.5">
+            <button
+              type="button"
+              onclick="restaurarLocalizacaoReferencia()"
+              class="flex-1 py-1.5 px-2.5 rounded-xl bg-pink-600/15 text-pink-700 text-[11px] font-bold"
+            >
+              📌 Restaurar Ponto Padrão (-15.743165, -47.695735)
+            </button>
+          </div>
+        </div>
+
+        <button type="button" onclick="usarGPS()" class="w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs">
+          📍 Usar Minha Localização Atual (GPS)
+        </button>
+
+        <div class="flex gap-2">
+          <input
+            id="inputBuscaEndereco"
+            type="text"
+            placeholder="Ou buscar endereço / bairro no mapa"
+            onkeydown="if(event.key==='Enter'){event.preventDefault();buscarEndereco();}"
+            class="campo-form flex-1 min-w-0 px-3 py-2.5 rounded-xl text-sm"
+          >
+          <button type="button" onclick="buscarEndereco()" class="px-3.5 py-2.5 rounded-xl bg-amber-400 text-gray-900 font-bold text-sm shrink-0">
+            🔍
+          </button>
+        </div>
+
+        <div class="mapa-expandido-wrapper">
+          <div id="mapaExpandido"></div>
+        </div>
+
+        <div class="chip-suave text-[11px] rounded-xl p-2.5 space-y-1">
+          <div>Arraste o pino no mapa se quiser ajustar o local exato manualmente.</div>
+          <div>
+            Local exibido: <strong id="enderecoMapaResumo">Itapoã Parque (Itapoã), Brasília - DF • Coordenadas Exatas (-15.743165, -47.695735)</strong>
+          </div>
+          <div>
+            Lat: <strong id="latCoord">-15.743165</strong> | Lng: <strong id="lngCoord">-47.695735</strong>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="copiarLinkLocalizacao()" class="py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs">
+            📋 Copiar Link Maps
+          </button>
+          <button type="button" onclick="abrirNoMaps()" class="py-2.5 px-3 rounded-xl bg-pink-600 text-white font-bold text-xs">
+            🗺️ Abrir no Google Maps
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 4: CONVIDADOS (CADASTRO, ATUALIZAR/SALVAR E BACKUP)            -->
+    <!-- ===================================================================== -->
+    <section id="vistaConvidados" class="px-4 pt-3 pb-6 hidden" aria-label="Gerenciar convidados">
+      <div class="cartao-branco p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold m-0">👥 Convidados</h2>
+          <button type="button" onclick="alternarAba('convite')" class="text-xs font-bold text-pink-600 underline">
+            Ver convite
+          </button>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2 text-center chip-suave rounded-2xl p-2.5">
+          <div>
+            <div class="text-base font-extrabold text-emerald-600" id="statSim">0</div>
+            <div class="text-[11px] opacity-75 font-semibold">Confirmados</div>
+          </div>
+          <div>
+            <div class="text-base font-extrabold text-amber-500" id="statTalvez">0</div>
+            <div class="text-[11px] opacity-75 font-semibold">Talvez</div>
+          </div>
+          <div>
+            <div class="text-base font-extrabold text-rose-500" id="statNao">0</div>
+            <div class="text-[11px] opacity-75 font-semibold">Não vão</div>
+          </div>
+        </div>
+
+        <div class="space-y-2.5 pt-1">
+          <div>
+            <label for="inputFotoConvidado" class="block text-xs font-bold mb-1">Foto do Convidado (opcional)</label>
+            <input id="inputFotoConvidado" type="file" accept="image/*" class="campo-form w-full px-2.5 py-2 rounded-xl text-xs">
+          </div>
+
+          <input id="inputNomeConvidado" type="text" maxlength="60" placeholder="Nome completo *" class="campo-form w-full px-3 py-2.5 rounded-xl text-sm">
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="inputParentesco" class="campo-form px-3 py-2.5 rounded-xl text-xs font-semibold">
+              <option>Amigo(a)</option>
+              <option>Família</option>
+              <option>Mãe / Pai</option>
+              <option>Irmão(ã)</option>
+              <option>Primo(a)</option>
+              <option>Tio(a)</option>
+              <option>Padrinho / Madrinha</option>
+              <option>Colega</option>
+              <option>Outro</option>
+            </select>
+
+            <input id="inputQtdConvidado" type="number" min="1" max="20" value="1" aria-label="Quantidade de pessoas" class="campo-form px-3 py-2.5 rounded-xl text-sm">
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <input id="inputZapConvidado" type="tel" maxlength="16" placeholder="Telefone / WhatsApp *" class="campo-form px-3 py-2.5 rounded-xl text-sm">
+
+            <select id="inputStatusConvidado" class="campo-form px-3 py-2.5 rounded-xl text-xs font-semibold">
+              <option value="Sim">✅ Confirmado</option>
+              <option value="Talvez">🤔 Talvez</option>
+              <option value="Não">❌ Não vai</option>
+            </select>
+          </div>
+
+          <button type="button" onclick="cadastrarConvidado()" class="btn-pilula-gradiente w-full py-2.5 font-bold text-xs">
+            + Cadastrar Convidado
+          </button>
+
+          <button type="button" onclick="atualizarSalvarCadastroConvidados()" class="w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs">
+            🔄 Atualizar / Salvar Lista de Convidados
+          </button>
+        </div>
+
+        <div id="listaGestaoConvidados" class="space-y-2 pt-1"></div>
+
+        <div class="grid grid-cols-2 gap-2 pt-1">
+          <button type="button" onclick="exportarBackupJSON()" class="py-2 px-2.5 rounded-xl chip-suave text-xs font-bold">
+            💾 Baixar Backup
+          </button>
+          <label class="py-2 px-2.5 rounded-xl chip-suave text-xs font-bold text-center cursor-pointer">
+            📂 Restaurar Backup
+            <input type="file" accept=".json,application/json" onchange="restaurarBackupJSON(event)" class="hidden">
+          </label>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="enviarParaTodosWhatsApp()" class="py-2.5 px-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">
+            💬 WhatsApp
+          </button>
+          <button type="button" onclick="exportarConvidadosCSV()" class="py-2.5 px-2.5 rounded-xl bg-pink-600 text-white font-bold text-xs">
+            📄 Exportar CSV
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 5: SORTEIO VIRTUAL (ÚLTIMOS 3 DÍGITOS + NOME + PRESENTE SURPRESA)-->
+    <!-- ===================================================================== -->
+    <section id="vistaSorteio" class="px-4 pt-3 pb-6 hidden" aria-label="Sorteio virtual">
+      <div class="cartao-branco p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold m-0">🎲 Sorteio Virtual</h2>
+          <button type="button" onclick="alternarAba('convite')" class="text-xs font-bold text-pink-600 underline">
+            Ver convite
+          </button>
+        </div>
+
+        <p class="text-xs opacity-80 m-0 leading-relaxed">
+          Sorteia um número aleatório com base nos <strong>últimos 3 dígitos</strong> dos telefones cadastrados e revela o nome com o <strong>Presente Surpresa</strong>.
+        </p>
+
+        <div>
+          <label for="inputPresenteSurpresa" class="block text-xs font-bold mb-1">Presente Surpresa</label>
+          <input
+            id="inputPresenteSurpresa"
+            type="text"
+            maxlength="100"
+            value="Presente Surpresa"
+            class="campo-form w-full px-3 py-2 rounded-xl text-sm"
+          >
+        </div>
+
+        <button type="button" onclick="realizarSorteioVirtual()" class="btn-pilula-gradiente w-full py-3 font-bold text-sm">
+          🎁 Sortear Número e Convidado
+        </button>
+
+        <div id="painelResultadoSorteio" class="chip-suave rounded-2xl p-3.5 text-center space-y-1.5">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-pink-600">
+            Resultado do Sorteio
+          </div>
+          <div id="sorteioNumeroNome" class="text-base font-extrabold">
+            Aguardando sorteio...
+          </div>
+          <div id="sorteioPresenteTexto" class="text-xs font-bold text-purple-600">
+            🎁 Presente Surpresa
+          </div>
+        </div>
+
+        <div>
+          <div class="text-xs font-bold mb-1.5">Números participantes (últimos 3 dígitos)</div>
+          <div id="listaParticipantesSorteio" class="space-y-1.5 text-xs"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 6: EMPRESAS & PARCEIROS VIA WHATSAPP E SITE                     -->
+    <!-- ===================================================================== -->
+    <section id="vistaParceiros" class="px-4 pt-3 pb-6 hidden" aria-label="Empresas e parceiros via WhatsApp">
+      <div class="cartao-branco p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold m-0">🏢 Empresas & Parceiros</h2>
+          <button type="button" onclick="alternarAba('convite')" class="text-xs font-bold text-pink-600 underline">
+            Ver convite
+          </button>
+        </div>
+
+        <p class="text-xs opacity-80 m-0">
+          Empresas de festas, casamentos, formaturas, buffet, decoração e fotografia. Acesse pelo site, copie o link ou fale via WhatsApp.
+        </p>
+
+        <div class="flex gap-1.5 overflow-x-auto pb-1" id="filtrosParceiros">
+          <button type="button" onclick="filtrarParceiros('Todos')" class="px-3 py-1.5 rounded-full text-[11px] font-bold bg-pink-600 text-white shrink-0">Todos</button>
+          <button type="button" onclick="filtrarParceiros('Festas')" class="px-3 py-1.5 rounded-full text-[11px] font-bold chip-suave shrink-0">Festas</button>
+          <button type="button" onclick="filtrarParceiros('Casamentos')" class="px-3 py-1.5 rounded-full text-[11px] font-bold chip-suave shrink-0">Casamentos</button>
+          <button type="button" onclick="filtrarParceiros('Formaturas')" class="px-3 py-1.5 rounded-full text-[11px] font-bold chip-suave shrink-0">Formaturas</button>
+          <button type="button" onclick="filtrarParceiros('Buffet')" class="px-3 py-1.5 rounded-full text-[11px] font-bold chip-suave shrink-0">Buffet</button>
+          <button type="button" onclick="filtrarParceiros('Decoração')" class="px-3 py-1.5 rounded-full text-[11px] font-bold chip-suave shrink-0">Decoração</button>
+          <button type="button" onclick="filtrarParceiros('Fotografia')" class="px-3 py-1.5 rounded-full text-[11px] font-bold chip-suave shrink-0">Fotografia</button>
+        </div>
+
+        <div id="listaParceiros" class="space-y-2.5"></div>
+
+        <div class="pt-3 border-t border-purple-100/30 space-y-2">
+          <div class="text-xs font-extrabold">➕ Cadastrar ou Editar Empresa / Parceiro</div>
+          <input id="editParceiroId" type="hidden" value="">
+
+          <input id="novoParceiroNome" type="text" maxlength="70" placeholder="Nome da empresa *" class="campo-form w-full px-3 py-2 rounded-xl text-xs">
+
+          <div class="grid grid-cols-2 gap-2">
+            <select id="novoParceiroCat" class="campo-form px-2.5 py-2 rounded-xl text-xs font-semibold">
+              <option value="Festas">Festas</option>
+              <option value="Casamentos">Casamentos</option>
+              <option value="Formaturas">Formaturas</option>
+              <option value="Buffet">Buffet</option>
+              <option value="Decoração">Decoração</option>
+              <option value="Fotografia">Fotografia</option>
+            </select>
+            <input id="novoParceiroEspecialidade" type="text" maxlength="80" placeholder="Serviço / Cidade (ex: Brasília - DF)" class="campo-form px-3 py-2 rounded-xl text-xs">
+          </div>
+
+          <div>
+            <label for="novoParceiroZap" class="block text-[11px] font-bold mb-1">📱 WhatsApp (DDD + número)</label>
+            <input id="novoParceiroZap" type="tel" maxlength="16" placeholder="Ex: 61999998888 (opcional se usar site)" class="campo-form w-full px-3 py-2 rounded-xl text-xs">
+          </div>
+
+          <div>
+            <label for="novoParceiroSite" class="block text-[11px] font-bold mb-1">🔗 Link do Site ou Endereço (cole a URL)</label>
+            <div class="flex gap-1.5">
+              <input id="novoParceiroSite" type="url" maxlength="250" placeholder="Cole o link: https://..." class="campo-form flex-1 min-w-0 px-3 py-2 rounded-xl text-xs">
+              <button type="button" onclick="copiarCampoSiteFormulario()" class="px-2.5 py-2 rounded-xl bg-purple-600 text-white text-[11px] font-bold shrink-0">
+                📋 Copiar
+              </button>
+            </div>
+          </div>
+
+          <div class="flex gap-2">
+            <button type="button" id="btnSalvarParceiro" onclick="adicionarParceiro()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-bold text-xs">
+              + Salvar Empresa
+            </button>
+            <button type="button" id="btnCancelarEdicaoParceiro" onclick="cancelarEdicaoParceiro()" class="hidden px-3 py-2.5 rounded-xl chip-suave font-bold text-xs">
+              Cancelar
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 7: LINK WEB DO CONVITE (ACESSO DIRETO NO NAVEGADOR)            -->
+    <!-- ===================================================================== -->
+    <section id="vistaLinkWeb" class="px-4 pt-3 pb-6 hidden" aria-label="Link web do convite">
+      <div class="cartao-branco p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold m-0">🌐 Link Web do Convite</h2>
+          <button type="button" onclick="alternarAba('convite')" class="text-xs font-bold text-pink-600 underline">
+            Ver convite
+          </button>
+        </div>
+
+        <p class="text-xs opacity-80 m-0 leading-relaxed">
+          Gere um link web completo com o convite, o link do Google Maps e as coordenadas exatas para abrir direto no navegador, sem precisar baixar aplicativo.
+        </p>
+
+        <button type="button" onclick="gerarLinkWebConvite()" class="btn-pilula-gradiente w-full py-2.5 font-bold text-xs">
+          🔗 Gerar Link Web do Convite
+        </button>
+
+        <textarea
+          id="campoLinkWeb"
+          rows="3"
+          readonly
+          aria-label="Link web gerado"
+          class="campo-form w-full px-3 py-2 rounded-xl text-xs"
+        ></textarea>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="copiarLinkWeb()" class="py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs">
+            📋 Copiar Link Web
+          </button>
+          <button type="button" onclick="enviarLinkWebWhatsApp()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs">
+            💬 Enviar no WhatsApp
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- VISTA 8: SINCRONIA SUPABASE (NUVEM PARA TODOS OS CONVIDADOS)          -->
+    <!-- ===================================================================== -->
+    <section id="vistaSupabase" class="px-4 pt-3 pb-6 hidden" aria-label="Sincronização Supabase">
+      <div class="cartao-branco p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 class="text-base font-extrabold m-0">☁️ Sincronia Supabase</h2>
+          <button type="button" onclick="alternarAba('convite')" class="text-xs font-bold text-pink-600 underline">
+            Ver convite
+          </button>
+        </div>
+
+        <p class="text-xs opacity-80 m-0 leading-relaxed">
+          Conecte seu projeto Supabase para que as confirmações e edições fiquem sincronizadas na nuvem sem depender apenas do navegador de um único aparelho.
+        </p>
+
+        <div>
+          <label for="supabaseUrlInput" class="block text-xs font-bold mb-1">Project URL do Supabase</label>
+          <input
+            id="supabaseUrlInput"
+            type="url"
+            placeholder="https://seu-projeto.supabase.co"
+            class="campo-form w-full px-3 py-2 rounded-xl text-xs"
+          >
+        </div>
+
+        <div>
+          <label for="supabaseKeyInput" class="block text-xs font-bold mb-1">anon public key do Supabase</label>
+          <input
+            id="supabaseKeyInput"
+            type="password"
+            placeholder="eyJhbGciOi..."
+            class="campo-form w-full px-3 py-2 rounded-xl text-xs"
+          >
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="salvarConfigSupabase()" class="py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs">
+            💾 Salvar Chaves
+          </button>
+          <button type="button" onclick="sincronizarComSupabase()" class="py-2.5 px-3 rounded-xl bg-emerald-600 text-white font-bold text-xs">
+            🔄 Sincronizar Agora
+          </button>
+        </div>
+
+        <div id="statusSupabaseBox" class="chip-suave rounded-xl p-2.5 text-[11px] font-semibold">
+          Modo local ativo (localStorage). Configure URL e anon key para sincronizar com as tabelas <code>convites</code> e <code>convidados</code>.
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- BACKDROP + MENU LATERAL ESTILO HAMBÚRGUER                              -->
+  <!-- ===================================================================== -->
+  <div id="drawerBackdrop" class="drawer-backdrop" onclick="fecharMenuHamburguer()"></div>
+
+  <aside id="menuHamburguer" class="menu-hamburguer-drawer" aria-label="Menu principal">
+    <div class="p-4 bg-gradient-to-r from-[#db2777] via-[#a855f7] to-[#7c3aed] text-white flex items-center justify-between">
+      <div>
+        <div class="text-sm font-extrabold tracking-wide">Convite Real</div>
+        <div class="text-[11px] text-white/85">Menu completo</div>
+      </div>
+      <button
+        type="button"
+        onclick="fecharMenuHamburguer()"
+        aria-label="Fechar menu"
+        class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center font-bold text-sm"
+      >
+        ✕
+      </button>
+    </div>
+
+    <div class="p-3 space-y-1 flex-1">
+      <div class="px-2 pt-1 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider opacity-60">
+        Navegação
+      </div>
+
+      <button type="button" onclick="selecionarAbaMenu('convite')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-pink-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>💌</span> <span>Convite</span>
+      </button>
+
+      <button type="button" onclick="selecionarAbaMenu('editar')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-pink-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>✏️</span> <span>Editar</span>
+      </button>
+
+      <button type="button" onclick="selecionarAbaMenu('convidados')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-pink-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>👥</span> <span>Convidados</span>
+      </button>
+
+      <button type="button" onclick="selecionarAbaMenu('mapa')" class="w-full text-left px-3 py-2.5 rounded-xl hover:bg-pink-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>📍</span> <span>Mapa & Link Google Maps</span>
+      </button>
+
+      <div class="px-2 pt-2.5 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider opacity-60 border-t" style="border-color: var(--drawer-border);">
+        Tema Livre Rápido
+      </div>
+
+      <div class="px-2 py-1 flex gap-1.5">
+        <input
+          id="menuInputTemaLivre"
+          type="text"
+          maxlength="50"
+          placeholder="Tema livre..."
+          onkeydown="if(event.key==='Enter'){event.preventDefault();aplicarTemaLivreMenu();}"
+          class="campo-form flex-1 min-w-0 px-2.5 py-1.5 rounded-xl text-xs"
+        >
+        <button type="button" onclick="aplicarTemaLivreMenu()" class="px-2.5 py-1.5 rounded-xl bg-pink-600 text-white text-xs font-bold shrink-0">
+          OK
+        </button>
+      </div>
+
+      <div class="px-2 pt-2.5 pb-0.5 text-[10px] font-extrabold uppercase tracking-wider opacity-60 border-t" style="border-color: var(--drawer-border);">
+        Mais Opções
+      </div>
+
+      <button type="button" onclick="fecharMenuHamburguer(); abrirModalConfirmacao();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-purple-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>✅</span> <span>Confirmar Presença (RSVP)</span>
+      </button>
+
+      <button type="button" onclick="fecharMenuHamburguer(); compartilharConvite();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>💬</span> <span>Compartilhar no WhatsApp</span>
+      </button>
+
+      <button type="button" onclick="selecionarAbaMenu('sorteio')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-purple-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>🎲</span> <span>Sorteio Virtual</span>
+      </button>
+
+      <button type="button" onclick="selecionarAbaMenu('parceiros')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-emerald-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>🏢</span> <span>Empresas & Parceiros</span>
+      </button>
+
+      <button type="button" onclick="selecionarAbaMenu('linkweb')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-purple-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>🌐</span> <span>Link Web do Convite</span>
+      </button>
+
+      <button type="button" onclick="selecionarAbaMenu('supabase')" class="w-full text-left px-3 py-2 rounded-xl hover:bg-purple-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>☁️</span> <span>Sincronia Supabase</span>
+      </button>
+
+      <button type="button" onclick="fecharMenuHamburguer(); abrirModalPresentes();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>🎁</span> <span>Lista de Presentes / Sugestão</span>
+      </button>
+
+      <button type="button" onclick="fecharMenuHamburguer(); exportarConvidadosCSV();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-pink-500/10 text-xs font-bold flex items-center gap-2.5">
+        <span>📄</span> <span>Exportar Convidados (CSV)</span>
+      </button>
+
+      <button type="button" onclick="alternarTemaClaroEscuro()" class="w-full text-left px-3 py-2 rounded-xl hover:bg-purple-500/10 text-xs font-bold flex items-center justify-between">
+        <span class="flex items-center gap-2.5"><span>🌓</span> <span>Tema Claro / Escuro</span></span>
+        <span id="indicadorModoTema" class="text-[10px] px-2 py-0.5 rounded-full bg-purple-600/15 text-purple-500">Claro</span>
+      </button>
+
+      <button type="button" onclick="fecharMenuHamburguer(); limparTudo();" class="w-full text-left px-3 py-2 rounded-xl hover:bg-rose-500/10 text-xs font-bold text-rose-500 flex items-center gap-2.5">
+        <span>🗑️</span> <span>Limpar Dados</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: CONFIRMAR PRESENÇA                                            -->
+  <!-- ===================================================================== -->
+  <div
+    id="modalConfirmar"
+    class="modal-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloModalConfirmar"
+    onclick="if(event.target===this) fecharModalConfirmacao();"
+  >
+    <div class="cartao-branco w-full max-w-[410px] rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="tituloModalConfirmar" class="text-base font-extrabold m-0">
+          ✅ Confirmar Presença
+        </h3>
+        <button type="button" onclick="fecharModalConfirmacao()" class="w-8 h-8 rounded-full chip-suave font-bold text-sm">
+          ✕
+        </button>
+      </div>
+
+      <p class="text-xs opacity-80 m-0">
+        Confirme para <strong id="modalNomeHomenageado">Silvia Helena</strong>.
+      </p>
+
+      <div>
+        <label for="rsvpNome" class="block text-xs font-bold mb-1">Seu nome *</label>
+        <input id="rsvpNome" type="text" maxlength="60" placeholder="Ex: João Pedro" class="campo-form w-full px-3 py-2.5 rounded-xl text-sm">
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <div>
+          <label for="rsvpQtd" class="block text-xs font-bold mb-1">Quantidade</label>
+          <input id="rsvpQtd" type="number" min="1" max="15" value="1" class="campo-form w-full px-3 py-2.5 rounded-xl text-sm">
+        </div>
+        <div>
+          <label for="rsvpStatus" class="block text-xs font-bold mb-1">Resposta</label>
+          <select id="rsvpStatus" class="campo-form w-full px-3 py-2.5 rounded-xl text-xs font-bold">
+            <option value="Sim">✅ Vou comparecer</option>
+            <option value="Talvez">🤔 Talvez</option>
+            <option value="Não">❌ Não poderei ir</option>
+          </select>
+        </div>
+      </div>
+
+      <div>
+        <label for="rsvpZap" class="block text-xs font-bold mb-1">Telefone / WhatsApp</label>
+        <input id="rsvpZap" type="tel" maxlength="16" placeholder="Ex: 61988887777" class="campo-form w-full px-3 py-2.5 rounded-xl text-sm">
+      </div>
+
+      <button type="button" onclick="enviarConfirmacaoModal()" class="btn-pilula-gradiente w-full py-3 font-bold text-sm">
+        Confirmar Presença
+      </button>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- MODAL: LISTA DE PRESENTES / SUGESTÃO                                  -->
+  <!-- ===================================================================== -->
+  <div
+    id="modalPresentes"
+    class="modal-overlay hidden"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tituloModalPresentes"
+    onclick="if(event.target===this) fecharModalPresentes();"
+  >
+    <div class="cartao-branco w-full max-w-[410px] rounded-3xl p-5 shadow-2xl space-y-3">
+      <div class="flex items-center justify-between">
+        <h3 id="tituloModalPresentes" class="text-base font-extrabold m-0">
+          🎁 Lista de Presentes / Sugestão
+        </h3>
+        <button type="button" onclick="fecharModalPresentes()" class="w-8 h-8 rounded-full chip-suave font-bold text-sm">
+          ✕
+        </button>
+      </div>
+
+      <p id="textoPresenteModal" class="text-xs chip-suave p-3 rounded-2xl leading-relaxed m-0">
+        Sua presença já é o maior presente! Se preferir, consulte a família.
+      </p>
+
+      <button type="button" onclick="fecharModalPresentes(); alternarAba('editar');" class="w-full py-2.5 px-3 rounded-xl bg-purple-600 text-white font-bold text-xs">
+        ✏️ Editar Sugestão de Presente
+      </button>
+    </div>
+  </div>
+
+  <!-- Canvas full-screen para celebração com confetes 3D -->
+  <canvas id="canvasConfetes" aria-hidden="true"></canvas>
+
+  <!-- Banner de notificação discreta -->
+  <div id="toastBanner" class="toast-notificacao" role="status" aria-live="polite"></div>
+
+  <script>
+    const COORDS_REFERENCIA = { lat: -15.743165, lng: -47.695735 };
+    const LINK_MAPS_REFERENCIA = 'https://maps.app.goo.gl/ANvY2ZqTxUsQpm2E8';
+    const ENDERECO_REFERENCIA = 'Itapoã Parque (Itapoã), Brasília - DF • Coordenadas Exatas (-15.743165, -47.695735)';
+
+    const CHAVES = {
+      convite: 'conviteReal_dados_v10',
+      convidados: 'conviteReal_convidados_v10',
+      foto: 'conviteReal_foto_v10',
+      mapa: 'conviteReal_mapa_v10',
+      temaModo: 'conviteReal_modo_v10',
+      parceiros: 'conviteReal_parceiros_v10',
+      supabase: 'conviteReal_supabase_v10'
+    };
+
+    const PARCEIROS_PADRAO = [
+      {
+        id: 'p_vilagiardini',
+        nome: 'Vila Giardini',
+        categoria: 'Festas',
+        especialidade: 'Espaço de eventos e celebrações • Brasília - DF',
+        zap: '',
+        site: 'https://vilagiardini.com.br'
+      },
+      {
+        id: 'p_uniquepalace',
+        nome: 'Unique Palace',
+        categoria: 'Festas',
+        especialidade: 'Salão nobre para festas e grandes eventos • Brasília - DF',
+        zap: '',
+        site: 'https://uniquepalace.com.br'
+      },
+      {
+        id: 'p_villarizza',
+        nome: 'Villa Rizza',
+        categoria: 'Casamentos',
+        especialidade: 'Espaço para casamentos e recepções • Brasília - DF',
+        zap: '',
+        site: 'https://villarizza.com.br'
+      },
+      {
+        id: 'p_espacopatricia',
+        nome: 'Espaço Patrícia Buffet & Eventos',
+        categoria: 'Casamentos',
+        especialidade: 'Casamentos, recepções e eventos sociais • Brasília - DF',
+        zap: '',
+        site: ''
+      },
+      {
+        id: 'p_b2formaturas',
+        nome: 'B2 Formaturas',
+        categoria: 'Formaturas',
+        especialidade: 'Colação de grau, bailes e eventos acadêmicos • Brasília - DF',
+        zap: '',
+        site: 'https://b2formaturas.com.br'
+      },
+      {
+        id: 'p_apiceformaturas',
+        nome: 'Ápice Formaturas',
+        categoria: 'Formaturas',
+        especialidade: 'Organização de formaturas e eventos • Brasília - DF',
+        zap: '',
+        site: 'https://apiceformaturas.com.br'
+      },
+      {
+        id: 'p_sweetcake',
+        nome: 'Sweet Cake Buffet',
+        categoria: 'Buffet',
+        especialidade: 'Gastronomia para festas e eventos • Brasília - DF',
+        zap: '',
+        site: 'https://sweetcake.com.br'
+      },
+      {
+        id: 'p_federalbuffet',
+        nome: 'Federal Buffet',
+        categoria: 'Buffet',
+        especialidade: 'Buffet completo para eventos e recepções • Brasília - DF',
+        zap: '',
+        site: 'https://federalbuffet.com.br'
+      },
+      {
+        id: 'p_valerialeao',
+        nome: 'Valéria Leão Bittar Decorações',
+        categoria: 'Decoração',
+        especialidade: 'Cenografia e decoração de eventos • Brasília - DF',
+        zap: '',
+        site: 'https://valerialeaobittar.com.br'
+      },
+      {
+        id: 'p_plinioricardo',
+        nome: 'Plínio Ricardo Fotografia',
+        categoria: 'Fotografia',
+        especialidade: 'Fotografia de casamentos e eventos • Brasília - DF',
+        zap: '',
+        site: 'https://plinioricardo.com.br'
+      }
+    ];
+
+    /**
+     * Retorna a próxima data do dia 31 às 19:00 em formato compatível com datetime-local,
+     * garantindo contagem regressiva ativa e nunca travada em zero.
+     */
+    function obterPadraoDia31As19() {
+      const agora = new Date();
+      let ano = agora.getFullYear();
+      let mes = agora.getMonth();
+
+      function montarDia31(a, m) {
+        const ultimoDiaDoMes = new Date(a, m + 1, 0).getDate();
+        const dia = Math.min(31, ultimoDiaDoMes);
+        return new Date(a, m, dia, 19, 0, 0, 0);
+      }
+
+      let alvo = montarDia31(ano, mes);
+      if (alvo.getTime() <= agora.getTime()) {
+        mes += 1;
+        if (mes > 11) {
+          mes = 0;
+          ano += 1;
+        }
+        alvo = montarDia31(ano, mes);
+      }
+
+      const yyyy = alvo.getFullYear();
+      const mm = String(alvo.getMonth() + 1).padStart(2, '0');
+      const dd = String(alvo.getDate()).padStart(2, '0');
+      return `${yyyy}-${mm}-${dd}T19:00`;
+    }
+
+    function formatarDataBonita(isoStr) {
+      if (!isoStr) return 'Dia 31 • 19:00';
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return isoStr;
+      const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+      const meses = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      const hh = String(d.getHours()).padStart(2, '0');
+      const mm = String(d.getMinutes()).padStart(2, '0');
+      return `${dias[d.getDay()]}, ${d.getDate()} de ${meses[d.getMonth()]} • ${hh}:${mm}`;
+    }
+
+    let estado = {
+      modalidade: 'Aniversário',
+      emoji: '🎂',
+      nome: 'Silvia Helena',
+      idade: '',
+      dataISO: obterPadraoDia31As19(),
+      dataTexto: formatarDataBonita(obterPadraoDia31As19()),
+      local: ENDERECO_REFERENCIA,
+      linkMaps: LINK_MAPS_REFERENCIA,
+      mensagem: 'Venha celebrar comigo esse dia tão especial! Sua presença é o melhor presente!',
+      presente: 'Sua presença já é o maior presente! Se preferir, consulte a família.'
+    };
+
+    let convidados = [];
+    let parceiros = [...PARCEIROS_PADRAO];
+    let filtroParceiroAtual = 'Todos';
+    let modoEscuroAtivo = false;
+    let velaSopradaManualmente = false;
+    let fotoHomenageado = '';
+    let fotoConvidadoTemp = '';
+    let coords = { ...COORDS_REFERENCIA };
+    let configSupabase = { url: '', anonKey: '' };
+
+    let mapaCartao = null;
+    let marcadorCartao = null;
+    let mapaExpandido = null;
+    let marcadorExpandido = null;
+
+    let toastTimer = null;
+    let aguardandoConfirmarLimpar = false;
+    let limparTimer = null;
+
+    function mostrarToast(msg) {
+      const el = document.getElementById('toastBanner');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('visivel');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('visivel'), 3200);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, (m) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[m]));
+    }
+
+    function normalizarUrlSite(url) {
+      const limpo = String(url || '').trim();
+      if (!limpo) return '';
+      if (/^https?:\/\//i.test(limpo)) return limpo;
+      return 'https://' + limpo;
+    }
+
+    function normalizarFone(fone) {
+      const digitos = String(fone || '').replace(/\D/g, '');
+      if (digitos.length < 10) return '';
+      return digitos.startsWith('55') ? digitos : '55' + digitos;
+    }
+
+    function salvarStorage(chave, valor) {
+      try {
+        localStorage.setItem(chave, valor);
+        return true;
+      } catch (e) {
+        mostrarToast('Armazenamento local cheio. Use fotos menores ou remova itens antigos.');
+        return false;
+      }
+    }
+
+    function copiarTextoParaAreaTransferencia(texto, mensagemSucesso) {
+      const area = document.createElement('textarea');
+      area.value = texto;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      area.setSelectionRange(0, texto.length);
+      let copiado = false;
+      try {
+        copiado = document.execCommand('copy');
+      } catch (e) {
+        copiado = false;
+      }
+      document.body.removeChild(area);
+
+      if (copiado) {
+        mostrarToast(mensagemSucesso);
+        return;
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(texto)
+          .then(() => mostrarToast(mensagemSucesso))
+          .catch(() => mostrarToast('Não foi possível copiar automaticamente. Selecione e copie o link.'));
+      }
+    }
+
+    function obterLinkMapsAtivo() {
+      const linkDigitado = String(estado.linkMaps || '').trim();
+      if (/^https?:\/\//i.test(linkDigitado)) {
+        return linkDigitado;
+      }
+      const latFmt = Number(coords.lat).toFixed(6);
+      const lngFmt = Number(coords.lng).toFixed(6);
+      return `https://www.google.com/maps?q=${latFmt},${lngFmt}`;
+    }
+
+    function copiarLinkLocalizacao() {
+      const link = obterLinkMapsAtivo();
+      copiarTextoParaAreaTransferencia(link, 'Link do Google Maps copiado! Cole no GPS ou WhatsApp. 📋');
+    }
+
+    function extrairCoordenadasDeTextoOuLink(texto) {
+      const limpo = String(texto || '').trim();
+      if (!limpo) return null;
+
+      if (limpo.includes('maps.app.goo.gl/ANvY2ZqTxUsQpm2E8')) {
+        return { lat: COORDS_REFERENCIA.lat, lng: COORDS_REFERENCIA.lng };
+      }
+
+      const regexCoords = /(?:@|[?&](?:q|ll|query|destination)=|^\s*)(-?\d{1,2}\.\d{3,})\s*,\s*(-?\d{1,3}\.\d{3,})/i;
+      const match = limpo.match(regexCoords);
+      if (match) {
+        const lat = parseFloat(match[1]);
+        const lng = parseFloat(match[2]);
+        if (!Number.isNaN(lat) && !Number.isNaN(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180) {
+          return { lat, lng };
+        }
+      }
+
+      return null;
+    }
+
+    function aoColarOuEditarLinkMaps(origem) {
+      const campoEditor = document.getElementById('inputLinkMapsEditor');
+      const campoMapa = document.getElementById('inputLinkMapsVistaMapa');
+      const valor = origem === 'mapa'
+        ? (campoMapa ? campoMapa.value.trim() : '')
+        : (campoEditor ? campoEditor.value.trim() : '');
+
+      if (campoEditor && campoEditor.value !== valor) campoEditor.value = valor;
+      if (campoMapa && campoMapa.value !== valor) campoMapa.value = valor;
+
+      const extraidas = extrairCoordenadasDeTextoOuLink(valor);
+      if (extraidas) {
+        coords.lat = extraidas.lat;
+        coords.lng = extraidas.lng;
+        iniciarMapas();
+        atualizarMapas(16);
+      }
+
+      if (/^https?:\/\//i.test(valor)) {
+        estado.linkMaps = valor;
+      } else {
+        estado.linkMaps = `https://www.google.com/maps?q=${Number(coords.lat).toFixed(6)},${Number(coords.lng).toFixed(6)}`;
+      }
+
+      renderizarCartao();
+      atualizarStatusLocalizacaoUI();
+      salvarStorage(CHAVES.convite, JSON.stringify(estado));
+      salvarStorage(CHAVES.mapa, JSON.stringify(coords));
+    }
+
+    function restaurarLocalizacaoReferencia() {
+      coords = { ...COORDS_REFERENCIA };
+      estado.linkMaps = LINK_MAPS_REFERENCIA;
+      estado.local = ENDERECO_REFERENCIA;
+
+      document.getElementById('inputLocal').value = estado.local;
+      document.getElementById('inputLinkMapsEditor').value = estado.linkMaps;
+      document.getElementById('inputLinkMapsVistaMapa').value = estado.linkMaps;
+
+      iniciarMapas();
+      atualizarMapas(16);
+      renderizarCartao();
+      atualizarStatusLocalizacaoUI();
+      salvarStorage(CHAVES.convite, JSON.stringify(estado));
+      salvarStorage(CHAVES.mapa, JSON.stringify(coords));
+      mostrarToast('Localização padrão (-15.743165, -47.695735) restaurada! 📍');
+    }
+
+    function atualizarStatusLocalizacaoUI() {
+      const latFmt = Number(coords.lat).toFixed(6);
+      const lngFmt = Number(coords.lng).toFixed(6);
+      const sEditor = document.getElementById('statusSyncEditor');
+      const sMapa = document.getElementById('statusSyncMapa');
+      const bCartao = document.getElementById('badgeSyncCartao');
+      const previewLink = document.getElementById('linkMapsCartaoPreview');
+
+      if (sEditor) sEditor.textContent = `📍 Ponto Ativo (${latFmt}, ${lngFmt})`;
+      if (sMapa) sMapa.textContent = `📍 Ponto Exato Definido (${latFmt}, ${lngFmt})`;
+      if (bCartao) bCartao.textContent = '📍 Ponto Exato';
+      if (previewLink) previewLink.textContent = obterLinkMapsAtivo();
+    }
+
+    function comprimirImagemArquivo(file, maxLado, qualidade) {
+      return new Promise((resolve, reject) => {
+        const leitor = new FileReader();
+        leitor.onerror = () => reject(new Error('Falha ao ler arquivo'));
+        leitor.onload = (ev) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Imagem inválida'));
+          img.onload = () => {
+            let w = img.width;
+            let h = img.height;
+            if (w > maxLado || h > maxLado) {
+              if (w >= h) {
+                h = Math.round((h * maxLado) / w);
+                w = maxLado;
+              } else {
+                w = Math.round((w * maxLado) / h);
+                h = maxLado;
+              }
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(ev.target.result);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', qualidade));
+          };
+          img.src = ev.target.result;
+        };
+        leitor.readAsDataURL(file);
+      });
+    }
+
+    function aplicarModoVisual(escuro) {
+      modoEscuroAtivo = Boolean(escuro);
+      document.body.classList.toggle('modo-escuro', modoEscuroAtivo);
+      const indicador = document.getElementById('indicadorModoTema');
+      if (indicador) {
+        indicador.textContent = modoEscuroAtivo ? 'Escuro' : 'Claro';
+      }
+      salvarStorage(CHAVES.temaModo, modoEscuroAtivo ? 'escuro' : 'claro');
+    }
+
+    function alternarTemaClaroEscuro() {
+      aplicarModoVisual(!modoEscuroAtivo);
+      mostrarToast(modoEscuroAtivo ? 'Tema escuro ativado.' : 'Tema claro ativado.');
+    }
+
+    function abrirMenuHamburguer() {
+      fecharModalConfirmacao();
+      fecharModalPresentes();
+      document.getElementById('menuHamburguer').classList.add('aberto');
+      document.getElementById('drawerBackdrop').classList.add('aberto');
+    }
+
+    function fecharMenuHamburguer() {
+      document.getElementById('menuHamburguer').classList.remove('aberto');
+      document.getElementById('drawerBackdrop').classList.remove('aberto');
+    }
+
+    function selecionarAbaMenu(aba) {
+      fecharMenuHamburguer();
+      alternarAba(aba);
+    }
+
+    function alternarAba(aba) {
+      const mapaVistas = {
+        convite: 'vistaConvite',
+        editar: 'vistaEditar',
+        mapa: 'vistaMapa',
+        convidados: 'vistaConvidados',
+        sorteio: 'vistaSorteio',
+        parceiros: 'vistaParceiros',
+        linkweb: 'vistaLinkWeb',
+        supabase: 'vistaSupabase'
+      };
+
+      Object.values(mapaVistas).forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.classList.add('hidden');
+      });
+
+      const alvoId = mapaVistas[aba] || 'vistaConvite';
+      document.getElementById(alvoId).classList.remove('hidden');
+
+      if (aba === 'convite') {
+        iniciarMapas();
+        setTimeout(() => mapaCartao && mapaCartao.invalidateSize(), 120);
+      } else if (aba === 'mapa') {
+        iniciarMapas();
+        setTimeout(() => {
+          if (mapaExpandido) {
+            mapaExpandido.invalidateSize();
+            mapaExpandido.setView([coords.lat, coords.lng], 16);
+          }
+        }, 120);
+      } else if (aba === 'convidados') {
+        renderizarConvidados();
+      } else if (aba === 'sorteio') {
+        renderizarParticipantesSorteio();
+      } else if (aba === 'parceiros') {
+        renderizarParceiros();
+      } else if (aba === 'linkweb') {
+        gerarLinkWebConvite();
+      }
+    }
+
+    function setModalidade(nome, emoji) {
+      estado.modalidade = nome;
+      estado.emoji = emoji || '✨';
+      document.getElementById('modalidadeAtualLabel').textContent = `${estado.modalidade} ${estado.emoji}`;
+      renderizarCartao();
+    }
+
+    function aplicarTemaLivre() {
+      const campo = document.getElementById('inputTemaLivre');
+      const valor = campo ? campo.value.trim() : '';
+      if (!valor) {
+        mostrarToast('Digite um tema livre para aplicar.');
+        return;
+      }
+      setModalidade(valor, '✨');
+      salvarStorage(CHAVES.convite, JSON.stringify(estado));
+      mostrarToast(`Tema livre "${valor}" aplicado!`);
+    }
+
+    function aplicarTemaLivreMenu() {
+      const campo = document.getElementById('menuInputTemaLivre');
+      const valor = campo ? campo.value.trim() : '';
+      if (!valor) {
+        mostrarToast('Digite um tema livre no menu.');
+        return;
+      }
+      document.getElementById('inputTemaLivre').value = valor;
+      setModalidade(valor, '✨');
+      salvarStorage(CHAVES.convite, JSON.stringify(estado));
+      fecharMenuHamburguer();
+      mostrarToast(`Tema livre "${valor}" aplicado!`);
+    }
+
+    function definirAlvoDia31As19() {
+      const alvoISO = obterPadraoDia31As19();
+      velaSopradaManualmente = false;
+      document.getElementById('inputDataHora').value = alvoISO;
+      sincronizarCamposConvite();
+      mostrarToast('Contagem da vela definida para o próximo dia 31 às 19:00.');
+    }
+
+    function alternarSoprarVela() {
+      velaSopradaManualmente = !velaSopradaManualmente;
+      atualizarContagemVela3D();
+      mostrarToast(velaSopradaManualmente ? '💨 Vela apagada! Faça um pedido!' : '🕯️ Vela acesa novamente!');
+    }
+
+    function sincronizarCamposConvite() {
+      const nome = document.getElementById('inputNome').value.trim();
+      const idadeStr = document.getElementById('inputIdade').value.trim();
+      const dataISO = document.getElementById('inputDataHora').value;
+      const local = document.getElementById('inputLocal').value.trim();
+      const mensagem = document.getElementById('inputMensagem').value;
+      const presente = document.getElementById('inputPresente').value.trim();
+
+      estado.nome = nome || 'Silvia Helena';
+      estado.idade = idadeStr !== '' ? Math.max(0, Math.min(120, parseInt(idadeStr, 10))) : '';
+      estado.dataISO = dataISO || obterPadraoDia31As19();
+      estado.dataTexto = formatarDataBonita(estado.dataISO);
+      estado.local = local || ENDERECO_REFERENCIA;
+      estado.mensagem = mensagem;
+      estado.presente = presente || 'Sua presença já é o maior presente! Se preferir, consulte a família.';
+
+      renderizarCartao();
+      atualizarContagemVela3D();
+    }
+
+    function renderizarCartao() {
+      document.getElementById('nomeDisplay').textContent = estado.nome || 'Silvia Helena';
+      document.getElementById('modalidadeDisplay').textContent = estado.modalidade || 'Aniversário';
+      document.getElementById('mensagemDisplay').textContent = estado.mensagem || '';
+      document.getElementById('dataDisplay').textContent = estado.dataTexto || formatarDataBonita(estado.dataISO);
+      document.getElementById('localDisplay').textContent = estado.local || ENDERECO_REFERENCIA;
+
+      const previewLink = document.getElementById('linkMapsCartaoPreview');
+      if (previewLink) previewLink.textContent = obterLinkMapsAtivo();
+
+      const resumo = document.getElementById('enderecoMapaResumo');
+      if (resumo) resumo.textContent = estado.local || ENDERECO_REFERENCIA;
+
+      const idadeBadge = document.getElementById('idadeBadgeDisplay');
+      if (estado.idade !== '' && estado.idade !== null && !Number.isNaN(Number(estado.idade))) {
+        const anos = Number(estado.idade);
+        idadeBadge.textContent = `${anos} ${anos === 1 ? 'ano' : 'anos'}`;
+        idadeBadge.classList.remove('hidden');
+      } else {
+        idadeBadge.classList.add('hidden');
+      }
+
+      const img = document.getElementById('fotoHomenageadoImg');
+      const fallback = document.getElementById('avatarHomenageadoFallback');
+      if (fotoHomenageado) {
+        img.src = fotoHomenageado;
+        img.classList.remove('hidden');
+        fallback.classList.add('hidden');
+      } else {
+        img.removeAttribute('src');
+        img.classList.add('hidden');
+        fallback.classList.remove('hidden');
+      }
+    }
+
+    function animarNomeEspecial() {
+      const el = document.getElementById('nomeDisplay');
+      el.classList.remove('animando');
+      void el.offsetWidth;
+      el.classList.add('animando');
+      setTimeout(() => el.classList.remove('animando'), 650);
+
+      const idadeTxt = estado.idade !== '' && estado.idade !== null ? ` • ${estado.idade} anos` : '';
+      mostrarToast(`✨ ${estado.nome} — ${estado.modalidade}${idadeTxt} ${estado.emoji}`);
+    }
+
+    function ativarImpulsoFoto3D() {
+      const palco = document.getElementById('palcoFoto3D');
+      const card = document.getElementById('cardFoto3D');
+      if (!palco || !card) return;
+
+      card.classList.remove('flutuando', 'impulso-giro');
+      void card.offsetWidth;
+      card.classList.add('impulso-giro');
+
+      for (let i = 0; i < 14; i++) {
+        const p = document.createElement('span');
+        p.className = 'particula-dourada-foto';
+        const angulo = (Math.PI * 2 * i) / 14;
+        const raio = 65 + Math.random() * 35;
+        p.style.left = '50%';
+        p.style.top = '50%';
+        p.style.setProperty('--tx', `${Math.cos(angulo) * raio}px`);
+        p.style.setProperty('--ty', `${Math.sin(angulo) * raio}px`);
+        palco.appendChild(p);
+        setTimeout(() => p.remove(), 820);
+      }
+
+      setTimeout(() => {
+        card.classList.remove('impulso-giro');
+        card.classList.add('flutuando');
+      }, 860);
+    }
+
+    function configurarMovimentoFoto3D() {
+      const palco = document.getElementById('palcoFoto3D');
+      const card = document.getElementById('cardFoto3D');
+      if (!palco || !card) return;
+
+      function aplicarInclinacao(clientX, clientY) {
+        const rect = palco.getBoundingClientRect();
+        const nx = ((clientX - rect.left) / rect.width - 0.5) * 2;
+        const ny = ((clientY - rect.top) / rect.height - 0.5) * 2;
+        const ry = (nx * 28).toFixed(1);
+        const rx = (-ny * 28).toFixed(1);
+        const rz = (nx * 4).toFixed(1);
+
+        card.classList.remove('flutuando');
+        card.style.setProperty('--rx', `${rx}deg`);
+        card.style.setProperty('--ry', `${ry}deg`);
+        card.style.setProperty('--rz', `${rz}deg`);
+        card.style.setProperty('--sc', '1.06');
+      }
+
+      function resetarInclinacao() {
+        card.style.removeProperty('--rx');
+        card.style.removeProperty('--ry');
+        card.style.removeProperty('--rz');
+        card.style.removeProperty('--sc');
+        card.classList.add('flutuando');
+      }
+
+      palco.addEventListener('mousemove', (e) => aplicarInclinacao(e.clientX, e.clientY));
+      palco.addEventListener('mouseleave', resetarInclinacao);
+
+      palco.addEventListener('touchmove', (e) => {
+        if (!e.touches || !e.touches[0]) return;
+        aplicarInclinacao(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+      palco.addEventListener('touchend', resetarInclinacao);
+    }
+
+    let particulasConfete = [];
+    let animacaoConfeteId = null;
+
+    function dispararConfetesConfirmacao() {
+      const canvas = document.getElementById('canvasConfetes');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return;
+
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      const cores = ['#db2777', '#a855f7', '#7c3aed', '#facc15', '#10b981', '#f43f5e', '#38bdf8'];
+      const formas = ['retangulo', 'circulo', 'serpentina'];
+
+      for (let i = 0; i < 140; i++) {
+        const origemEsquerda = i % 2 === 0;
+        particulasConfete.push({
+          x: origemEsquerda ? canvas.width * 0.18 + Math.random() * 80 : canvas.width * 0.82 - Math.random() * 80,
+          y: canvas.height * 0.58 + (Math.random() * 40 - 20),
+          vx: (origemEsquerda ? 1 : -1) * (2 + Math.random() * 6.5) + (Math.random() - 0.5) * 4,
+          vy: -(9 + Math.random() * 8.5),
+          gravidade: 0.24 + Math.random() * 0.1,
+          arrasto: 0.985,
+          largura: 7 + Math.random() * 7,
+          altura: 5 + Math.random() * 9,
+          cor: cores[Math.floor(Math.random() * cores.length)],
+          forma: formas[Math.floor(Math.random() * formas.length)],
+          rotacao: Math.random() * Math.PI * 2,
+          velRotacao: (Math.random() - 0.5) * 0.22,
+          fase3D: Math.random() * Math.PI * 2,
+          velFase3D: 0.08 + Math.random() * 0.12,
+          opacidade: 1
+        });
+      }
+
+      if (animacaoConfeteId) return;
+
+      function loopConfetes() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        for (let i = particulasConfete.length - 1; i >= 0; i--) {
+          const p = particulasConfete[i];
+          p.vx *= p.arrasto;
+          p.vy += p.gravidade;
+          p.x += p.vx;
+          p.y += p.vy;
+          p.rotacao += p.velRotacao;
+          p.fase3D += p.velFase3D;
+
+          if (p.y > canvas.height * 0.82) {
+            p.opacidade -= 0.022;
+          }
+
+          if (p.opacidade <= 0 || p.y > canvas.height + 30) {
+            particulasConfete.splice(i, 1);
+            continue;
+          }
+
+          const escalaX3D = Math.max(0.18, Math.abs(Math.cos(p.fase3D)));
+
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.opacidade);
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rotacao);
+          ctx.scale(escalaX3D, 1);
+          ctx.fillStyle = p.cor;
+
+          if (p.forma === 'circulo') {
+            ctx.beginPath();
+            ctx.arc(0, 0, p.largura * 0.45, 0, Math.PI * 2);
+            ctx.fill();
+          } else if (p.forma === 'serpentina') {
+            ctx.fillRect(-p.largura * 0.25, -p.altura * 0.9, p.largura * 0.5, p.altura * 1.8);
+          } else {
+            ctx.fillRect(-p.largura * 0.5, -p.altura * 0.5, p.largura, p.altura);
+          }
+
+          ctx.restore();
+        }
+
+        if (particulasConfete.length > 0) {
+          animacaoConfeteId = requestAnimationFrame(loopConfetes);
+        } else {
+          ctx.clearRect(0, 0, canvas.width, canvas.height);
+          animacaoConfeteId = null;
+        }
+      }
+
+      animacaoConfeteId = requestAnimationFrame(loopConfetes);
+    }
+
+    function salvarConvite() {
+      sincronizarCamposConvite();
+
+      if (!salvarStorage(CHAVES.convite, JSON.stringify(estado))) return;
+      if (fotoHomenageado) {
+        salvarStorage(CHAVES.foto, fotoHomenageado);
+      } else {
+        localStorage.removeItem(CHAVES.foto);
+      }
+      salvarStorage(CHAVES.mapa, JSON.stringify(coords));
+      if (configSupabase.url && configSupabase.anonKey) {
+        sincronizarComSupabase(true);
+      }
+      mostrarToast('Convite e localização salvos! 🎉');
+      alternarAba('convite');
+    }
+
+    function removerFotoHomenageado() {
+      fotoHomenageado = '';
+      document.getElementById('inputFotoHomenageado').value = '';
+      localStorage.removeItem(CHAVES.foto);
+      renderizarCartao();
+      mostrarToast('Avatar padrão restaurado.');
+    }
+
+    function atualizarContagemVela3D() {
+      const alvoData = estado.dataISO ? new Date(estado.dataISO) : new Date(obterPadraoDia31As19());
+      const agora = new Date();
+      const diffMs = alvoData.getTime() - agora.getTime();
+
+      const cenaVela = document.getElementById('cenaVela3D');
+      const statusLabel = document.getElementById('statusVelaLabel');
+      const destaqueTexto = document.getElementById('destaqueHorasTexto');
+
+      if (Number.isNaN(alvoData.getTime()) || diffMs <= 0 || velaSopradaManualmente) {
+        document.getElementById('cdDias').textContent = '00';
+        document.getElementById('cdHoras').textContent = '00';
+        document.getElementById('cdMinutos').textContent = '00';
+        document.getElementById('cdSegundos').textContent = '00';
+        if (destaqueTexto) destaqueTexto.innerHTML = 'A vela apagou! <span class="text-pink-600">Hora da festa</span>';
+        if (statusLabel) statusLabel.textContent = '💨 Vela apagada';
+        if (cenaVela) cenaVela.classList.add('vela-apagada');
+        return;
+      }
+
+      if (cenaVela) cenaVela.classList.remove('vela-apagada');
+      if (statusLabel) statusLabel.textContent = '🕯️ Vela acesa';
+
+      const totalSegundos = Math.floor(diffMs / 1000);
+      const dias = Math.floor(totalSegundos / 86400);
+      const horasRestantes = Math.floor((totalSegundos % 86400) / 3600);
+      const minutos = Math.floor((totalSegundos % 3600) / 60);
+      const segundos = totalSegundos % 60;
+      const totalHoras = Math.floor(totalSegundos / 3600);
+
+      document.getElementById('cdDias').textContent = String(dias).padStart(2, '0');
+      document.getElementById('cdHoras').textContent = String(horasRestantes).padStart(2, '0');
+      document.getElementById('cdMinutos').textContent = String(minutos).padStart(2, '0');
+      document.getElementById('cdSegundos').textContent = String(segundos).padStart(2, '0');
+
+      if (destaqueTexto) {
+        destaqueTexto.innerHTML = `Faltam <span id="horasDestaqueNum" class="text-purple-600 font-extrabold">${totalHoras.toLocaleString('pt-BR')}</span> ${totalHoras === 1 ? 'hora' : 'horas'} para a vela apagar`;
+      }
+    }
+
+    function montarTextoWhatsApp(nomeDestinatario) {
+      const ola = nomeDestinatario ? `Olá, ${nomeDestinatario}! ` : '';
+      const idadeTxt = estado.idade !== '' && estado.idade !== null ? ` (${estado.idade} anos)` : '';
+      const linkLocal = obterLinkMapsAtivo();
+      return `${ola}💌 *Convite Real* — ${estado.modalidade} de *${estado.nome}*${idadeTxt} ${estado.emoji}\n\n` +
+        `${estado.mensagem}\n\n` +
+        `📅 ${estado.dataTexto}\n` +
+        `📍 ${estado.local}\n` +
+        `🗺️ Localização no Google Maps: ${linkLocal}`;
+    }
+
+    function compartilharConvite() {
+      const texto = montarTextoWhatsApp('');
+      if (navigator.share) {
+        navigator.share({
+          title: `Convite Real - ${estado.nome}`,
+          text: texto
+        }).catch(() => {
+          window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener,noreferrer');
+        });
+      } else {
+        window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener,noreferrer');
+      }
+    }
+
+    /* ===================================================================== */
+    /* MAPA INTERATIVO & COORDENADAS TRAVADAS                                */
+    /* ===================================================================== */
+    function atualizarCoordsUI() {
+      const latFmt = Number(coords.lat).toFixed(6);
+      const lngFmt = Number(coords.lng).toFixed(6);
+      const latCoord = document.getElementById('latCoord');
+      const lngCoord = document.getElementById('lngCoord');
+      const latEd = document.getElementById('latEditorTxt');
+      const lngEd = document.getElementById('lngEditorTxt');
+
+      if (latCoord) latCoord.textContent = latFmt;
+      if (lngCoord) lngCoord.textContent = lngFmt;
+      if (latEd) latEd.textContent = latFmt;
+      if (lngEd) lngEd.textContent = lngFmt;
+      atualizarStatusLocalizacaoUI();
+    }
+
+    function atualizarMapas(zoom) {
+      const z = zoom || 16;
+      if (mapaCartao && marcadorCartao) {
+        mapaCartao.setView([coords.lat, coords.lng], z);
+        marcadorCartao.setLatLng([coords.lat, coords.lng]);
+        mapaCartao.invalidateSize();
+      }
+      if (mapaExpandido && marcadorExpandido) {
+        mapaExpandido.setView([coords.lat, coords.lng], z);
+        marcadorExpandido.setLatLng([coords.lat, coords.lng]);
+        mapaExpandido.invalidateSize();
+      }
+      atualizarCoordsUI();
+      salvarStorage(CHAVES.mapa, JSON.stringify(coords));
+    }
+
+    function iniciarMapas() {
+      if (typeof L === 'undefined') return;
+
+      const pinoRosa = L.divIcon({
+        className: 'pino-custom',
+        html: '<div style="width:20px;height:20px;border-radius:9999px;background:#db2777;border:3px solid #ffffff;box-shadow:0 3px 10px rgba(0,0,0,0.35);"></div>',
+        iconSize: [20, 20],
+        iconAnchor: [10, 10]
+      });
+
+      if (!mapaCartao && document.getElementById('mapa')) {
+        mapaCartao = L.map('mapa', {
+          zoomControl: false,
+          attributionControl: false
+        }).setView([coords.lat, coords.lng], 16);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapaCartao);
+
+        marcadorCartao = L.marker([coords.lat, coords.lng], {
+          draggable: true,
+          icon: pinoRosa
+        }).addTo(mapaCartao);
+
+        marcadorCartao.on('dragend', () => {
+          const p = marcadorCartao.getLatLng();
+          coords.lat = p.lat;
+          coords.lng = p.lng;
+          estado.linkMaps = `https://www.google.com/maps?q=${coords.lat.toFixed(6)},${coords.lng.toFixed(6)}`;
+          document.getElementById('inputLinkMapsEditor').value = estado.linkMaps;
+          document.getElementById('inputLinkMapsVistaMapa').value = estado.linkMaps;
+          atualizarMapas(mapaCartao.getZoom());
+          renderizarCartao();
+          salvarStorage(CHAVES.convite, JSON.stringify(estado));
+          mostrarToast('Pino ajustado e link de coordenadas atualizado! 📍');
+        });
+      }
+
+      if (!mapaExpandido && document.getElementById('mapaExpandido')) {
+        mapaExpandido = L.map('mapaExpandido', {
+          zoomControl: true,
+          attributionControl: false
+        }).setView([coords.lat, coords.lng], 16);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19 }).addTo(mapaExpandido);
+
+        marcadorExpandido = L.marker([coords.lat, coords.lng], {
+          draggable: true,
+          icon: pinoRosa
+        }).addTo(mapaExpandido);
+
+        marcadorExpandido.on('dragend', () => {
+          const p = marcadorExpandido.getLatLng();
+          coords.lat = p.lat;
+          coords.lng = p.lng;
+          estado.linkMaps = `https://www.google.com/maps?q=${coords.lat.toFixed(6)},${coords.lng.toFixed(6)}`;
+          document.getElementById('inputLinkMapsEditor').value = estado.linkMaps;
+          document.getElementById('inputLinkMapsVistaMapa').value = estado.linkMaps;
+          atualizarMapas(mapaExpandido.getZoom());
+          renderizarCartao();
+          salvarStorage(CHAVES.convite, JSON.stringify(estado));
+          mostrarToast('Pino ajustado e link de coordenadas atualizado! 📍');
+        });
+      }
+
+      atualizarCoordsUI();
+      setTimeout(() => {
+        if (mapaCartao) mapaCartao.invalidateSize();
+        if (mapaExpandido) mapaExpandido.invalidateSize();
+      }, 150);
+    }
+
+    function usarGPS() {
+      if (!navigator.geolocation) {
+        mostrarToast('GPS não disponível neste dispositivo.');
+        return;
+      }
+      mostrarToast('Buscando sua localização GPS...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          coords.lat = pos.coords.latitude;
+          coords.lng = pos.coords.longitude;
+          estado.linkMaps = `https://www.google.com/maps?q=${coords.lat.toFixed(6)},${coords.lng.toFixed(6)}`;
+          document.getElementById('inputLinkMapsEditor').value = estado.linkMaps;
+          document.getElementById('inputLinkMapsVistaMapa').value = estado.linkMaps;
+          iniciarMapas();
+          atualizarMapas(16);
+          renderizarCartao();
+          salvarStorage(CHAVES.convite, JSON.stringify(estado));
+          mostrarToast('Localização GPS aplicada! 📍');
+        },
+        () => {
+          mostrarToast('Não foi possível obter o GPS. Cole o link do Google Maps acima.');
+        },
+        { enableHighAccuracy: true, timeout: 10000 }
+      );
+    }
+
+    async function buscarEndereco() {
+      const q = document.getElementById('inputBuscaEndereco').value.trim();
+      if (!q) {
+        mostrarToast('Digite um endereço para buscar.');
+        return;
+      }
+
+      const extraidas = extrairCoordenadasDeTextoOuLink(q);
+      if (extraidas) {
+        coords = extraidas;
+        estado.linkMaps = /^https?:\/\//i.test(q)
+          ? q
+          : `https://www.google.com/maps?q=${coords.lat.toFixed(6)},${coords.lng.toFixed(6)}`;
+        document.getElementById('inputLinkMapsEditor').value = estado.linkMaps;
+        document.getElementById('inputLinkMapsVistaMapa').value = estado.linkMaps;
+        iniciarMapas();
+        atualizarMapas(16);
+        renderizarCartao();
+        salvarStorage(CHAVES.convite, JSON.stringify(estado));
+        mostrarToast('Coordenadas aplicadas no mapa! 📍');
+        return;
+      }
+
+      try {
+        const res = await fetch('https://nominatim.openstreetmap.org/search?format=json&countrycodes=br&limit=1&q=' + encodeURIComponent(q));
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          coords.lat = parseFloat(data[0].lat);
+          coords.lng = parseFloat(data[0].lon);
+          estado.local = q;
+          estado.linkMaps = `https://www.google.com/maps?q=${coords.lat.toFixed(6)},${coords.lng.toFixed(6)}`;
+          document.getElementById('inputLocal').value = q;
+          document.getElementById('inputLinkMapsEditor').value = estado.linkMaps;
+          document.getElementById('inputLinkMapsVistaMapa').value = estado.linkMaps;
+          iniciarMapas();
+          atualizarMapas(16);
+          renderizarCartao();
+          salvarStorage(CHAVES.convite, JSON.stringify(estado));
+          mostrarToast('Endereço localizado no mapa! 📍');
+        } else {
+          mostrarToast('Endereço não encontrado. Experimente colar o link do Google Maps.');
+        }
+      } catch (e) {
+        mostrarToast('Erro ao buscar endereço. Verifique sua conexão.');
+      }
+    }
+
+    function abrirNoMaps() {
+      const link = obterLinkMapsAtivo();
+      window.open(link, '_blank', 'noopener,noreferrer');
+    }
+
+    /* ===================================================================== */
+    /* CONVIDADOS, RSVP, CONFETES, SORTEIO, PARCEIROS, LINK WEB & SUPABASE */
+    /* ===================================================================== */
+    function avatarInicial(nome) {
+      const letra = escapeHtml((nome || '?').trim().charAt(0).toUpperCase() || '?');
+      return `
+        <div class="w-11 h-11 rounded-full bg-gradient-to-br from-pink-100 to-purple-100 border-2 border-white shadow-xs flex items-center justify-center text-xs font-extrabold text-purple-800 shrink-0" aria-hidden="true">
+          ${letra}
+        </div>
+      `;
+    }
+
+    function renderizarConvidados() {
+      let sim = 0;
+      let talvez = 0;
+      let nao = 0;
+      const confirmados = [];
+
+      for (let i = 0; i < convidados.length; i++) {
+        const c = convidados[i];
+        const q = Math.max(1, Number(c.qtd) || 1);
+        if (c.vai === 'Sim') {
+          sim += q;
+          confirmados.push(c);
+        } else if (c.vai === 'Talvez') {
+          talvez += q;
+        } else {
+          nao += q;
+        }
+      }
+
+      document.getElementById('qtdConfirmadosTexto').textContent = String(sim);
+      document.getElementById('statSim').textContent = String(sim);
+      document.getElementById('statTalvez').textContent = String(talvez);
+      document.getElementById('statNao').textContent = String(nao);
+
+      const faixa = document.getElementById('faixaAvatares');
+      if (faixa) {
+        if (confirmados.length === 0) {
+          faixa.innerHTML = '<span class="text-xs opacity-70 py-2">Nenhum convidado confirmado ainda.</span>';
+        } else {
+          const primeiros = confirmados.slice(0, 3);
+          const restantes = Math.max(0, sim - primeiros.reduce((soma, item) => soma + (Number(item.qtd) || 1), 0));
+          let html = '';
+
+          primeiros.forEach((pessoa) => {
+            const primeiroNome = escapeHtml((pessoa.nome || '').trim().split(/\s+/)[0] || 'Convidado');
+            const imgEl = pessoa.foto
+              ? `<img src="${escapeHtml(pessoa.foto)}" alt="${primeiroNome}" class="w-11 h-11 rounded-full object-cover border-2 border-white shadow-xs">`
+              : avatarInicial(pessoa.nome);
+
+            html += `
+              <button type="button" onclick="alternarAba('convidados')" class="flex flex-col items-center gap-1 cursor-pointer" title="${escapeHtml(pessoa.nome)}">
+                ${imgEl}
+                <span class="text-[11px] font-medium max-w-[54px] truncate">${primeiroNome}</span>
+              </button>
+            `;
+          });
+
+          if (restantes > 0) {
+            html += `
+              <button type="button" onclick="alternarAba('convidados')" class="flex flex-col items-center gap-1 cursor-pointer" title="Ver mais confirmados">
+                <span class="w-11 h-11 rounded-full chip-suave border-2 border-white shadow-xs flex items-center justify-center text-xs font-bold">
+                  +${restantes}
+                </span>
+                <span class="text-[11px] font-medium text-transparent select-none">mais</span>
+              </button>
+            `;
+          }
+
+          faixa.innerHTML = html;
+        }
+      }
+
+      const listaEl = document.getElementById('listaGestaoConvidados');
+      if (!listaEl) return;
+
+      if (convidados.length === 0) {
+        listaEl.innerHTML = '<p class="text-xs opacity-70 text-center py-3 chip-suave rounded-2xl">Nenhum convidado cadastrado ainda.</p>';
+        return;
+      }
+
+      let htmlLista = '';
+      for (let idx = 0; idx < convidados.length; idx++) {
+        const c = convidados[idx];
+        const digitosFone = String(c.zap || '').replace(/\D/g, '');
+        const ultimos3 = digitosFone.length >= 3 ? digitosFone.slice(-3) : '---';
+
+        const corBadge = c.vai === 'Sim'
+          ? 'bg-emerald-100 text-emerald-800'
+          : c.vai === 'Talvez'
+            ? 'bg-amber-100 text-amber-800'
+            : 'bg-rose-100 text-rose-800';
+
+        const avatarItem = c.foto
+          ? `<img src="${escapeHtml(c.foto)}" alt="${escapeHtml(c.nome)}" class="w-11 h-11 rounded-full object-cover border border-pink-300 shrink-0">`
+          : avatarInicial(c.nome);
+
+        htmlLista += `
+          <div class="rounded-2xl chip-suave p-2.5 space-y-2">
+            <div class="flex items-center gap-2.5">
+              ${avatarItem}
+              <div class="min-w-0 flex-1">
+                <div class="text-xs font-bold truncate">${escapeHtml(c.nome)}</div>
+                <div class="text-[11px] opacity-80">${escapeHtml(c.parentesco)} • ${escapeHtml(c.qtd)} pessoa(s) • Final: <strong>${escapeHtml(ultimos3)}</strong></div>
+              </div>
+              <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${corBadge}">${escapeHtml(c.vai)}</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              <select
+                aria-label="Status de ${escapeHtml(c.nome)}"
+                onchange="alterarStatusConvidado(${idx}, this.value)"
+                class="campo-form flex-1 min-w-0 px-2 py-1.5 rounded-xl text-xs font-semibold"
+              >
+                <option value="Sim"${c.vai === 'Sim' ? ' selected' : ''}>✅ Confirmado</option>
+                <option value="Talvez"${c.vai === 'Talvez' ? ' selected' : ''}>🤔 Talvez</option>
+                <option value="Não"${c.vai === 'Não' ? ' selected' : ''}>❌ Não vai</option>
+              </select>
+
+              <button
+                type="button"
+                onclick="enviarWhatsAppIndividual(${idx})"
+                aria-label="Enviar no WhatsApp para ${escapeHtml(c.nome)}"
+                class="px-2.5 py-1.5 rounded-xl bg-emerald-600 text-white text-xs font-bold"
+              >
+                💬
+              </button>
+
+              <button
+                type="button"
+                onclick="apagarConvidado(${idx})"
+                aria-label="Apagar ${escapeHtml(c.nome)}"
+                class="px-2.5 py-1.5 rounded-xl bg-rose-600 text-white text-xs font-bold"
+              >
+                🗑️
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      listaEl.innerHTML = htmlLista;
+    }
+
+    function cadastrarConvidado() {
+      const nome = document.getElementById('inputNomeConvidado').value.trim();
+      const parentesco = document.getElementById('inputParentesco').value;
+      const qtdBruta = parseInt(document.getElementById('inputQtdConvidado').value, 10);
+      const qtd = Number.isNaN(qtdBruta) ? 1 : Math.min(20, Math.max(1, qtdBruta));
+      const zap = document.getElementById('inputZapConvidado').value.trim();
+      const vai = document.getElementById('inputStatusConvidado').value;
+
+      if (!nome) {
+        mostrarToast('Digite o nome completo do convidado.');
+        return;
+      }
+
+      const novoRegistro = { nome, parentesco, qtd, zap, vai, foto: fotoConvidadoTemp };
+      convidados.push(novoRegistro);
+      if (!salvarStorage(CHAVES.convidados, JSON.stringify(convidados))) {
+        convidados.pop();
+        return;
+      }
+
+      document.getElementById('inputNomeConvidado').value = '';
+      document.getElementById('inputQtdConvidado').value = '1';
+      document.getElementById('inputZapConvidado').value = '';
+      document.getElementById('inputFotoConvidado').value = '';
+      fotoConvidadoTemp = '';
+
+      renderizarConvidados();
+      renderizarParticipantesSorteio();
+      if (configSupabase.url && configSupabase.anonKey) {
+        enviarConvidadoSupabase(novoRegistro);
+      }
+      if (vai === 'Sim') {
+        dispararConfetesConfirmacao();
+      }
+      mostrarToast(`${nome} cadastrado(a) e salvo(a)! 🎉`);
+    }
+
+    function atualizarSalvarCadastroConvidados() {
+      const ok = salvarStorage(CHAVES.convidados, JSON.stringify(convidados));
+      if (ok) {
+        renderizarConvidados();
+        renderizarParticipantesSorteio();
+        if (configSupabase.url && configSupabase.anonKey) {
+          sincronizarComSupabase(true);
+        }
+        mostrarToast('Lista de convidados atualizada e salva!');
+      }
+    }
+
+    function alterarStatusConvidado(idx, novoStatus) {
+      if (!convidados[idx]) return;
+      const anterior = convidados[idx].vai;
+      convidados[idx].vai = novoStatus;
+      salvarStorage(CHAVES.convidados, JSON.stringify(convidados));
+      renderizarConvidados();
+      if (configSupabase.url && configSupabase.anonKey) {
+        sincronizarComSupabase(true);
+      }
+      if (novoStatus === 'Sim' && anterior !== 'Sim') {
+        dispararConfetesConfirmacao();
+        mostrarToast(`Presença de ${convidados[idx].nome} confirmada! 🎉`);
+      }
+    }
+
+    function apagarConvidado(idx) {
+      if (!convidados[idx]) return;
+      const removido = convidados[idx].nome;
+      convidados.splice(idx, 1);
+      salvarStorage(CHAVES.convidados, JSON.stringify(convidados));
+      renderizarConvidados();
+      renderizarParticipantesSorteio();
+      mostrarToast(`${removido} removido(a).`);
+    }
+
+    function enviarWhatsAppIndividual(idx) {
+      const c = convidados[idx];
+      if (!c) return;
+      const fone = normalizarFone(c.zap);
+      const msg = montarTextoWhatsApp(c.nome);
+      const url = fone
+        ? `https://wa.me/${fone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function enviarParaTodosWhatsApp() {
+      if (convidados.length === 0) {
+        compartilharConvite();
+        return;
+      }
+      const comFone = convidados.filter((c) => Boolean(normalizarFone(c.zap)));
+      if (comFone.length === 0) {
+        compartilharConvite();
+        return;
+      }
+      mostrarToast(`Abrindo WhatsApp para ${comFone.length} convidado(s)...`);
+      comFone.forEach((c, idx) => {
+        setTimeout(() => {
+          const url = `https://wa.me/${normalizarFone(c.zap)}?text=${encodeURIComponent(montarTextoWhatsApp(c.nome))}`;
+          window.open(url, '_blank', 'noopener,noreferrer');
+        }, idx * 450);
+      });
+    }
+
+    function exportarConvidadosCSV() {
+      if (convidados.length === 0) {
+        mostrarToast('Cadastre convidados antes de exportar.');
+        return;
+      }
+      const linhas = [['Nome', 'Parentesco', 'Quantidade', 'WhatsApp', 'Ultimos_3_Digitos', 'Status']];
+      convidados.forEach((c) => {
+        const digitos = String(c.zap || '').replace(/\D/g, '');
+        const u3 = digitos.length >= 3 ? digitos.slice(-3) : '';
+        linhas.push([
+          `"${String(c.nome || '').replace(/"/g, '""')}"`,
+          `"${String(c.parentesco || '').replace(/"/g, '""')}"`,
+          String(c.qtd || 1),
+          `"${String(c.zap || '').replace(/"/g, '""')}"`,
+          `"${u3}"`,
+          `"${String(c.vai || '').replace(/"/g, '""')}"`
+        ]);
+      });
+
+      const csv = '\uFEFF' + linhas.map((l) => l.join(';')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `convidados-${(estado.nome || 'evento').toLowerCase().replace(/\s+/g, '-')}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      mostrarToast('Lista exportada em CSV!');
+    }
+
+    function exportarBackupJSON() {
+      const pacote = {
+        versao: 3,
+        exportadoEm: new Date().toISOString(),
+        estado,
+        convidados,
+        coords,
+        parceiros
+      };
+      const blob = new Blob([JSON.stringify(pacote, null, 2)], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `backup-convite-real-${Date.now()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      mostrarToast('Backup do cadastro baixado com sucesso!');
+    }
+
+    function restaurarBackupJSON(event) {
+      const arquivo = event.target.files && event.target.files[0];
+      if (!arquivo) return;
+      const leitor = new FileReader();
+      leitor.onload = (ev) => {
+        try {
+          const dados = JSON.parse(ev.target.result);
+          if (dados.estado && typeof dados.estado === 'object') {
+            estado = { ...estado, ...dados.estado };
+            salvarStorage(CHAVES.convite, JSON.stringify(estado));
+          }
+          if (Array.isArray(dados.convidados)) {
+            convidados = dados.convidados;
+            salvarStorage(CHAVES.convidados, JSON.stringify(convidados));
+          }
+          if (dados.coords && typeof dados.coords.lat === 'number' && typeof dados.coords.lng === 'number') {
+            coords = dados.coords;
+            salvarStorage(CHAVES.mapa, JSON.stringify(coords));
+          }
+          if (Array.isArray(dados.parceiros)) {
+            parceiros = dados.parceiros;
+            salvarStorage(CHAVES.parceiros, JSON.stringify(parceiros));
+          }
+
+          popularFormulario();
+          renderizarCartao();
+          renderizarConvidados();
+          renderizarParticipantesSorteio();
+          renderizarParceiros();
+          atualizarContagemVela3D();
+          atualizarMapas(16);
+          mostrarToast('Cadastro e convite restaurados com sucesso!');
+        } catch (err) {
+          mostrarToast('Arquivo de backup inválido.');
+        }
+        event.target.value = '';
+      };
+      leitor.readAsText(arquivo);
+    }
+
+    function obterElegiveisSorteio() {
+      return convidados
+        .map((c) => {
+          const digitos = String(c.zap || '').replace(/\D/g, '');
+          const ultimos3 = digitos.length >= 3 ? digitos.slice(-3) : '';
+          return { nome: c.nome, ultimos3 };
+        })
+        .filter((item) => item.ultimos3.length === 3);
+    }
+
+    function renderizarParticipantesSorteio() {
+      const el = document.getElementById('listaParticipantesSorteio');
+      if (!el) return;
+      const elegiveis = obterElegiveisSorteio();
+      if (elegiveis.length === 0) {
+        el.innerHTML = '<div class="chip-suave rounded-xl p-2.5 opacity-75">Cadastre convidados com telefone (pelo menos 3 dígitos) para participar do sorteio.</div>';
+        return;
+      }
+
+      el.innerHTML = elegiveis
+        .map(
+          (item) => `
+            <div class="chip-suave rounded-xl px-3 py-2 flex items-center justify-between">
+              <span class="font-semibold truncate">${escapeHtml(item.nome)}</span>
+              <span class="px-2 py-0.5 rounded-full bg-purple-600/15 text-purple-600 font-extrabold">${escapeHtml(item.ultimos3)}</span>
+            </div>
+          `
+        )
+        .join('');
+    }
+
+    function realizarSorteioVirtual() {
+      const elegiveis = obterElegiveisSorteio();
+      if (elegiveis.length === 0) {
+        mostrarToast('Nenhum convidado com telefone cadastrado para sortear.');
+        return;
+      }
+
+      const presente = document.getElementById('inputPresenteSurpresa').value.trim() || 'Presente Surpresa';
+      const numEl = document.getElementById('sorteioNumeroNome');
+      const presEl = document.getElementById('sorteioPresenteTexto');
+
+      let ciclos = 0;
+      const maxCiclos = 16;
+      const intervalo = setInterval(() => {
+        const temp = elegiveis[Math.floor(Math.random() * elegiveis.length)];
+        numEl.textContent = `${temp.ultimos3} — ${temp.nome}`;
+        ciclos += 1;
+        if (ciclos >= maxCiclos) {
+          clearInterval(intervalo);
+          const vencedor = elegiveis[Math.floor(Math.random() * elegiveis.length)];
+          numEl.textContent = `${vencedor.ultimos3} — ${vencedor.nome}`;
+          presEl.textContent = `🎁 ${presente}`;
+          dispararConfetesConfirmacao();
+          mostrarToast(`Sorteado: ${vencedor.ultimos3} (${vencedor.nome}) — ${presente}!`);
+        }
+      }, 75);
+    }
+
+    function filtrarParceiros(categoria) {
+      filtroParceiroAtual = categoria;
+      const botoes = document.querySelectorAll('#filtrosParceiros button');
+      botoes.forEach((btn) => {
+        if (btn.textContent.trim() === categoria) {
+          btn.className = 'px-3 py-1.5 rounded-full text-[11px] font-bold bg-pink-600 text-white shrink-0';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-full text-[11px] font-bold chip-suave shrink-0';
+        }
+      });
+      renderizarParceiros();
+    }
+
+    function copiarLinkParceiro(idx, btnEl) {
+      const p = parceiros[idx];
+      if (!p) return;
+      const link = normalizarUrlSite(p.site);
+      if (!link) {
+        mostrarToast('Esta empresa ainda não possui link cadastrado. Toque em Editar para colar a URL.');
+        return;
+      }
+      copiarTextoParaAreaTransferencia(link, `Link de ${p.nome} copiado! 📋`);
+      if (btnEl) {
+        const original = btnEl.textContent;
+        btnEl.textContent = '✓ Copiado!';
+        setTimeout(() => { btnEl.textContent = original; }, 1800);
+      }
+    }
+
+    function copiarCampoSiteFormulario() {
+      const campo = document.getElementById('novoParceiroSite');
+      const valor = campo ? normalizarUrlSite(campo.value) : '';
+      if (!valor) {
+        mostrarToast('Cole ou digite um link no campo acima primeiro.');
+        return;
+      }
+      campo.value = valor;
+      copiarTextoParaAreaTransferencia(valor, 'Link copiado para a área de transferência! 📋');
+    }
+
+    function abrirWhatsAppParceiro(idx) {
+      const p = parceiros[idx];
+      if (!p) return;
+      const fone = normalizarFone(p.zap);
+      if (!fone) {
+        editarParceiro(idx);
+        mostrarToast(`Adicione o WhatsApp de ${p.nome} abaixo para falar via WhatsApp.`);
+        const campoZap = document.getElementById('novoParceiroZap');
+        if (campoZap) campoZap.focus();
+        return;
+      }
+      const msg = `Olá, ${p.nome}! Vi seu contato no Convite Real e gostaria de um orçamento para ${estado.modalidade} (${estado.nome}).`;
+      window.open(`https://wa.me/${fone}?text=${encodeURIComponent(msg)}`, '_blank', 'noopener,noreferrer');
+    }
+
+    function editarParceiro(idx) {
+      const p = parceiros[idx];
+      if (!p) return;
+      document.getElementById('editParceiroId').value = p.id;
+      document.getElementById('novoParceiroNome').value = p.nome || '';
+      document.getElementById('novoParceiroCat').value = p.categoria || 'Festas';
+      document.getElementById('novoParceiroEspecialidade').value = p.especialidade || '';
+      document.getElementById('novoParceiroZap').value = p.zap || '';
+      document.getElementById('novoParceiroSite').value = p.site || '';
+      document.getElementById('btnSalvarParceiro').textContent = '💾 Atualizar Empresa';
+      document.getElementById('btnCancelarEdicaoParceiro').classList.remove('hidden');
+      document.getElementById('novoParceiroNome').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function cancelarEdicaoParceiro() {
+      document.getElementById('editParceiroId').value = '';
+      document.getElementById('novoParceiroNome').value = '';
+      document.getElementById('novoParceiroEspecialidade').value = '';
+      document.getElementById('novoParceiroZap').value = '';
+      document.getElementById('novoParceiroSite').value = '';
+      document.getElementById('btnSalvarParceiro').textContent = '+ Salvar Empresa';
+      document.getElementById('btnCancelarEdicaoParceiro').classList.add('hidden');
+    }
+
+    function removerParceiro(idx) {
+      const p = parceiros[idx];
+      if (!p) return;
+      parceiros.splice(idx, 1);
+      salvarStorage(CHAVES.parceiros, JSON.stringify(parceiros));
+      renderizarParceiros();
+      mostrarToast(`${p.nome} removida da lista.`);
+    }
+
+    function renderizarParceiros() {
+      const listaEl = document.getElementById('listaParceiros');
+      if (!listaEl) return;
+
+      const filtrados = parceiros
+        .map((p, idxOriginal) => ({ p, idxOriginal }))
+        .filter(({ p }) => filtroParceiroAtual === 'Todos' || p.categoria === filtroParceiroAtual);
+
+      if (filtrados.length === 0) {
+        listaEl.innerHTML = '<div class="chip-suave rounded-xl p-3 text-xs opacity-75 text-center">Nenhuma empresa nesta categoria.</div>';
+        return;
+      }
+
+      listaEl.innerHTML = filtrados
+        .map(({ p, idxOriginal }) => {
+          const fone = normalizarFone(p.zap);
+          const siteUrl = normalizarUrlSite(p.site);
+
+          const blocoLinkCopiaCola = siteUrl
+            ? `
+              <div class="mt-2 rounded-xl px-2.5 py-1.5 chip-suave flex items-center justify-between gap-2">
+                <span class="text-[11px] font-semibold text-purple-700 truncate flex-1 select-all">${escapeHtml(siteUrl)}</span>
+                <button
+                  type="button"
+                  onclick="copiarLinkParceiro(${idxOriginal}, this)"
+                  class="px-2 py-1 rounded-lg bg-purple-600 text-white text-[10px] font-bold shrink-0 active:scale-95 transition"
+                >
+                  📋 Copiar Link
+                </button>
+              </div>
+            `
+            : `
+              <div class="mt-2 rounded-xl px-2.5 py-1.5 chip-suave flex items-center justify-between gap-2">
+                <span class="text-[10px] opacity-75 truncate flex-1">Sem link cadastrado — toque em Editar para colar URL</span>
+                <button
+                  type="button"
+                  onclick="editarParceiro(${idxOriginal})"
+                  class="px-2 py-1 rounded-lg bg-purple-600/15 text-purple-700 text-[10px] font-bold shrink-0"
+                >
+                  + Link / Zap
+                </button>
+              </div>
+            `;
+
+          const btnAbrirSite = siteUrl
+            ? `
+              <a
+                href="${escapeHtml(siteUrl)}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="flex-1 py-2 px-2.5 rounded-xl bg-purple-600 text-white text-[11px] font-bold text-center"
+              >
+                🌐 Abrir Site
+              </a>
+            `
+            : '';
+
+          const btnWhatsApp = `
+            <button
+              type="button"
+              onclick="abrirWhatsAppParceiro(${idxOriginal})"
+              class="flex-1 py-2 px-2.5 rounded-xl ${fone ? 'bg-emerald-600 text-white' : 'bg-emerald-600/15 text-emerald-700 border border-emerald-500/30'} text-[11px] font-bold text-center"
+            >
+              ${fone ? '💬 WhatsApp' : '💬 Add WhatsApp'}
+            </button>
+          `;
+
+          return `
+            <div class="chip-suave rounded-2xl p-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <span class="inline-block text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-600/15 text-purple-600 mb-1">
+                    ${escapeHtml(p.categoria)}
+                  </span>
+                  <div class="text-xs font-extrabold truncate">${escapeHtml(p.nome)}</div>
+                  <div class="text-[11px] opacity-80 leading-snug">${escapeHtml(p.especialidade || 'Atendimento para eventos')}</div>
+                </div>
+                <div class="flex items-center gap-1 shrink-0">
+                  <button
+                    type="button"
+                    onclick="editarParceiro(${idxOriginal})"
+                    aria-label="Editar ${escapeHtml(p.nome)}"
+                    title="Editar WhatsApp ou Site"
+                    class="px-2 py-1 rounded-lg chip-suave text-[11px] font-bold"
+                  >
+                    ✏️
+                  </button>
+                  <button
+                    type="button"
+                    onclick="removerParceiro(${idxOriginal})"
+                    aria-label="Remover ${escapeHtml(p.nome)}"
+                    title="Remover empresa"
+                    class="px-2 py-1 rounded-lg bg-rose-500/15 text-rose-600 text-[11px] font-bold"
+                  >
+                    🗑️
+                  </button>
+                </div>
+              </div>
+
+              ${blocoLinkCopiaCola}
+
+              <div class="flex items-center gap-2 mt-2">
+                ${btnAbrirSite}
+                ${btnWhatsApp}
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function adicionarParceiro() {
+      const editId = document.getElementById('editParceiroId').value.trim();
+      const nome = document.getElementById('novoParceiroNome').value.trim();
+      const categoria = document.getElementById('novoParceiroCat').value;
+      const especialidade = document.getElementById('novoParceiroEspecialidade').value.trim();
+      const zap = document.getElementById('novoParceiroZap').value.trim();
+      const site = normalizarUrlSite(document.getElementById('novoParceiroSite').value);
+
+      if (!nome) {
+        mostrarToast('Informe o nome da empresa.');
+        return;
+      }
+
+      if (!zap && !site) {
+        mostrarToast('Informe o WhatsApp ou o Link do site/endereço.');
+        return;
+      }
+
+      if (editId) {
+        const idx = parceiros.findIndex((item) => item.id === editId);
+        if (idx !== -1) {
+          parceiros[idx] = {
+            ...parceiros[idx],
+            nome,
+            categoria,
+            especialidade: especialidade || parceiros[idx].especialidade,
+            zap,
+            site
+          };
+          salvarStorage(CHAVES.parceiros, JSON.stringify(parceiros));
+          cancelarEdicaoParceiro();
+          renderizarParceiros();
+          mostrarToast(`${nome} atualizada com sucesso!`);
+          return;
+        }
+      }
+
+      parceiros.unshift({
+        id: 'p_' + Date.now(),
+        nome,
+        categoria,
+        especialidade: especialidade || `Atendimento especializado em ${categoria.toLowerCase()}`,
+        zap,
+        site
+      });
+
+      salvarStorage(CHAVES.parceiros, JSON.stringify(parceiros));
+      cancelarEdicaoParceiro();
+      renderizarParceiros();
+      mostrarToast(`${nome} cadastrada com sucesso!`);
+    }
+
+    function gerarLinkWebConvite() {
+      const payload = {
+        n: estado.nome,
+        i: estado.idade,
+        m: estado.modalidade,
+        e: estado.emoji,
+        d: estado.dataISO,
+        l: estado.local,
+        lm: obterLinkMapsAtivo(),
+        msg: estado.mensagem,
+        lat: coords.lat,
+        lng: coords.lng
+      };
+      const codificado = encodeURIComponent(btoa(unescape(encodeURIComponent(JSON.stringify(payload)))));
+      const base = window.location.href.split('?')[0].split('#')[0];
+      const urlFinal = `${base}?convite=${codificado}`;
+      const campo = document.getElementById('campoLinkWeb');
+      if (campo) campo.value = urlFinal;
+      return urlFinal;
+    }
+
+    function copiarLinkWeb() {
+      const url = gerarLinkWebConvite();
+      copiarTextoParaAreaTransferencia(url, 'Link web do convite copiado! Envie para seus convidados.');
+    }
+
+    function enviarLinkWebWhatsApp() {
+      const link = gerarLinkWebConvite();
+      const linkLocal = obterLinkMapsAtivo();
+      const texto = `💌 Acesse o convite direto no navegador (sem baixar app): ${link}\n\n🗺️ Localização no Google Maps: ${linkLocal}`;
+      window.open('https://wa.me/?text=' + encodeURIComponent(texto), '_blank', 'noopener,noreferrer');
+    }
+
+    function carregarConviteDaURLSeExistir() {
+      try {
+        const params = new URLSearchParams(window.location.search);
+        const raw = params.get('convite');
+        if (!raw) return;
+        const jsonStr = decodeURIComponent(escape(atob(decodeURIComponent(raw))));
+        const obj = JSON.parse(jsonStr);
+        if (obj && typeof obj === 'object') {
+          if (obj.n) estado.nome = String(obj.n);
+          if (obj.i !== undefined && obj.i !== '') estado.idade = obj.i;
+          if (obj.m) estado.modalidade = String(obj.m);
+          if (obj.e) estado.emoji = String(obj.e);
+          if (obj.d) {
+            estado.dataISO = String(obj.d);
+            estado.dataTexto = formatarDataBonita(estado.dataISO);
+          }
+          if (obj.l) estado.local = String(obj.l);
+          if (obj.lm) estado.linkMaps = String(obj.lm);
+          if (typeof obj.msg === 'string') estado.mensagem = obj.msg;
+          if (typeof obj.lat === 'number' && typeof obj.lng === 'number') {
+            coords = { lat: obj.lat, lng: obj.lng };
+          }
+        }
+      } catch (e) {
+        // Ignora parâmetro inválido na URL
+      }
+    }
+
+    /* ===================================================================== */
+    /* INTEGRAÇÃO REST COM SUPABASE (TABELAS convites E convidados)          */
+    /* ===================================================================== */
+    function salvarConfigSupabase() {
+      const url = document.getElementById('supabaseUrlInput').value.trim().replace(/\/+$/, '');
+      const anonKey = document.getElementById('supabaseKeyInput').value.trim();
+      configSupabase = { url, anonKey };
+      salvarStorage(CHAVES.supabase, JSON.stringify(configSupabase));
+      const box = document.getElementById('statusSupabaseBox');
+      if (url && anonKey) {
+        if (box) box.textContent = `Chaves salvas para ${url}. Clique em "Sincronizar Agora" para enviar/buscar dados.`;
+        mostrarToast('Configuração do Supabase salva!');
+      } else {
+        if (box) box.textContent = 'Chaves removidas. Usando armazenamento local do navegador.';
+        mostrarToast('Configuração do Supabase limpa.');
+      }
+    }
+
+    async function enviarConvidadoSupabase(convidadoObj) {
+      if (!configSupabase.url || !configSupabase.anonKey) return;
+      try {
+        await fetch(`${configSupabase.url}/rest/v1/convidados`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            apikey: configSupabase.anonKey,
+            Authorization: `Bearer ${configSupabase.anonKey}`,
+            Prefer: 'return=minimal'
+          },
+          body: JSON.stringify({
+            convite_id: 'principal',
+            nome: convidadoObj.nome,
+            parentesco: convidadoObj.parentesco || 'Convidado(a)',
+            qtd: Number(convidadoObj.qtd) || 1,
+            zap: convidadoObj.zap || '',
+            vai: convidadoObj.vai || 'Sim',
+            foto: convidadoObj.foto || ''
+          })
+        });
+      } catch (e) {
+        // Mantém salvo localmente mesmo se a rede falhar
+      }
+    }
+
+    async function sincronizarComSupabase(apenasEnviar) {
+      const box = document.getElementById('statusSupabaseBox');
+      const url = document.getElementById('supabaseUrlInput').value.trim().replace(/\/+$/, '') || configSupabase.url;
+      const anonKey = document.getElementById('supabaseKeyInput').value.trim() || configSupabase.anonKey;
+
+      if (!url || !anonKey) {
+        mostrarToast('Preencha Project URL e anon public key do Supabase.');
+        return;
+      }
+
+      configSupabase = { url, anonKey };
+      salvarStorage(CHAVES.supabase, JSON.stringify(configSupabase));
+
+      const headers = {
+        'Content-Type': 'application/json',
+        apikey: anonKey,
+        Authorization: `Bearer ${anonKey}`,
+        Prefer: 'resolution=merge-duplicates,return=minimal'
+      };
+
+      try {
+        await fetch(`${url}/rest/v1/convites?on_conflict=id`, {
+          method: 'POST',
+          headers,
+          body: JSON.stringify([{
+            id: 'principal',
+            modalidade: estado.modalidade,
+            emoji: estado.emoji,
+            nome: estado.nome,
+            idade: estado.idade === '' ? null : String(estado.idade),
+            data_evento: estado.dataISO,
+            local_evento: estado.local,
+            mensagem: estado.mensagem,
+            cor: '#db2777',
+            lat: Number(coords.lat),
+            lng: Number(coords.lng),
+            link_maps: obterLinkMapsAtivo(),
+            foto_url: fotoHomenageado || '',
+            atualizado_em: new Date().toISOString()
+          }])
+        });
+
+        if (!apenasEnviar) {
+          const respConvidados = await fetch(`${url}/rest/v1/convidados?convite_id=eq.principal&order=criado_em.asc`, {
+            headers: {
+              apikey: anonKey,
+              Authorization: `Bearer ${anonKey}`
+            }
+          });
+          if (respConvidados.ok) {
+            const listaNuvem = await respConvidados.json();
+            if (Array.isArray(listaNuvem) && listaNuvem.length > 0) {
+              convidados = listaNuvem.map((item) => ({
+                nome: item.nome,
+                parentesco: item.parentesco || 'Convidado(a)',
+                qtd: Number(item.qtd) || 1,
+                zap: item.zap || '',
+                vai: item.vai || 'Sim',
+                foto: item.foto || ''
+              }));
+              salvarStorage(CHAVES.convidados, JSON.stringify(convidados));
+              renderizarConvidados();
+              renderizarParticipantesSorteio();
+            }
+          }
+        }
+
+        if (box) box.textContent = `Sincronizado com Supabase em ${new Date().toLocaleTimeString('pt-BR')} ✅`;
+        mostrarToast('Sincronizado com o Supabase! ☁️');
+      } catch (e) {
+        if (box) box.textContent = 'Falha ao conectar ao Supabase. Verifique URL, chave e políticas SQL.';
+        mostrarToast('Não foi possível sincronizar agora. Dados mantidos no dispositivo.');
+      }
+    }
+
+    function abrirModalConfirmacao() {
+      fecharMenuHamburguer();
+      fecharModalPresentes();
+      document.getElementById('modalNomeHomenageado').textContent = estado.nome || 'Silvia Helena';
+      document.getElementById('modalConfirmar').classList.remove('hidden');
+      setTimeout(() => document.getElementById('rsvpNome').focus(), 40);
+    }
+
+    function fecharModalConfirmacao() {
+      document.getElementById('modalConfirmar').classList.add('hidden');
+    }
+
+    function enviarConfirmacaoModal() {
+      const nome = document.getElementById('rsvpNome').value.trim();
+      const qtdBruta = parseInt(document.getElementById('rsvpQtd').value, 10);
+      const qtd = Number.isNaN(qtdBruta) ? 1 : Math.min(15, Math.max(1, qtdBruta));
+      const vai = document.getElementById('rsvpStatus').value;
+      const zap = document.getElementById('rsvpZap').value.trim();
+
+      if (!nome) {
+        mostrarToast('Informe o seu nome para confirmar.');
+        return;
+      }
+
+      const novoRSVP = {
+        nome,
+        parentesco: 'Convidado(a)',
+        qtd,
+        zap,
+        vai,
+        foto: ''
+      };
+
+      convidados.push(novoRSVP);
+      if (!salvarStorage(CHAVES.convidados, JSON.stringify(convidados))) {
+        convidados.pop();
+        return;
+      }
+
+      document.getElementById('rsvpNome').value = '';
+      document.getElementById('rsvpQtd').value = '1';
+      document.getElementById('rsvpZap').value = '';
+      fecharModalConfirmacao();
+      renderizarConvidados();
+      renderizarParticipantesSorteio();
+      if (configSupabase.url && configSupabase.anonKey) {
+        enviarConvidadoSupabase(novoRSVP);
+      }
+      if (vai === 'Sim') {
+        dispararConfetesConfirmacao();
+      }
+      mostrarToast(`Presença de ${nome} confirmada! 🎉`);
+    }
+
+    function abrirModalPresentes() {
+      fecharMenuHamburguer();
+      fecharModalConfirmacao();
+      document.getElementById('textoPresenteModal').textContent =
+        estado.presente || 'Sua presença já é o maior presente!';
+      document.getElementById('modalPresentes').classList.remove('hidden');
+    }
+
+    function fecharModalPresentes() {
+      document.getElementById('modalPresentes').classList.add('hidden');
+    }
+
+    function limparTudo() {
+      if (!aguardandoConfirmarLimpar) {
+        aguardandoConfirmarLimpar = true;
+        mostrarToast('Toque em "Limpar Dados" novamente para apagar tudo.');
+        clearTimeout(limparTimer);
+        limparTimer = setTimeout(() => {
+          aguardandoConfirmarLimpar = false;
+        }, 3500);
+        return;
+      }
+
+      aguardandoConfirmarLimpar = false;
+      clearTimeout(limparTimer);
+      velaSopradaManualmente = false;
+
+      try {
+        Object.values(CHAVES).forEach((k) => {
+          if (k !== CHAVES.supabase) localStorage.removeItem(k);
+        });
+      } catch (e) {
+        // Ignora erro de armazenamento
+      }
+
+      const padraoData = obterPadraoDia31As19();
+      estado = {
+        modalidade: 'Aniversário',
+        emoji: '🎂',
+        nome: 'Silvia Helena',
+        idade: '',
+        dataISO: padraoData,
+        dataTexto: formatarDataBonita(padraoData),
+        local: ENDERECO_REFERENCIA,
+        linkMaps: LINK_MAPS_REFERENCIA,
+        mensagem: 'Venha celebrar comigo esse dia tão especial! Sua presença é o melhor presente!',
+        presente: 'Sua presença já é o maior presente! Se preferir, consulte a família.'
+      };
+      convidados = [];
+      parceiros = [...PARCEIROS_PADRAO];
+      fotoHomenageado = '';
+      coords = { ...COORDS_REFERENCIA };
+
+      popularFormulario();
+      renderizarCartao();
+      renderizarConvidados();
+      renderizarParticipantesSorteio();
+      renderizarParceiros();
+      atualizarContagemVela3D();
+      atualizarMapas(16);
+      gerarLinkWebConvite();
+      mostrarToast('Dados apagados e localização padrão restaurada.');
+    }
+
+    function popularFormulario() {
+      document.getElementById('inputNome').value = estado.nome || '';
+      document.getElementById('inputIdade').value = estado.idade !== '' && estado.idade !== null ? estado.idade : '';
+      document.getElementById('inputDataHora').value = estado.dataISO || obterPadraoDia31As19();
+      document.getElementById('inputLocal').value = estado.local || ENDERECO_REFERENCIA;
+      document.getElementById('inputLinkMapsEditor').value = obterLinkMapsAtivo();
+      document.getElementById('inputLinkMapsVistaMapa').value = obterLinkMapsAtivo();
+      document.getElementById('inputMensagem').value = estado.mensagem || '';
+      document.getElementById('inputPresente').value = estado.presente || '';
+      document.getElementById('modalidadeAtualLabel').textContent = `${estado.modalidade} ${estado.emoji}`;
+      document.getElementById('supabaseUrlInput').value = configSupabase.url || '';
+      document.getElementById('supabaseKeyInput').value = configSupabase.anonKey || '';
+    }
+
+    document.getElementById('inputFotoHomenageado').addEventListener('change', async (e) => {
+      const arq = e.target.files && e.target.files[0];
+      if (!arq) return;
+      try {
+        fotoHomenageado = await comprimirImagemArquivo(arq, 480, 0.82);
+        renderizarCartao();
+        mostrarToast('Foto em destaque atualizada!');
+      } catch (err) {
+        mostrarToast('Não foi possível carregar a imagem.');
+      }
+    });
+
+    document.getElementById('inputFotoConvidado').addEventListener('change', async (e) => {
+      const arq = e.target.files && e.target.files[0];
+      if (!arq) return;
+      try {
+        fotoConvidadoTemp = await comprimirImagemArquivo(arq, 240, 0.78);
+        mostrarToast('Foto do convidado pronta.');
+      } catch (err) {
+        mostrarToast('Não foi possível carregar a foto do convidado.');
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        fecharMenuHamburguer();
+        fecharModalConfirmacao();
+        fecharModalPresentes();
+      }
+    });
+
+    window.addEventListener('load', () => {
+      try {
+        const salvoModo = localStorage.getItem(CHAVES.temaModo);
+        aplicarModoVisual(salvoModo === 'escuro');
+      } catch (e) {
+        aplicarModoVisual(false);
+      }
+
+      try {
+        const salvo = JSON.parse(localStorage.getItem(CHAVES.convite) || 'null');
+        if (salvo && typeof salvo === 'object') {
+          estado = { ...estado, ...salvo };
+        }
+      } catch (e) {
+        // Mantém padrão
+      }
+
+      try {
+        const salvoConvidados = JSON.parse(localStorage.getItem(CHAVES.convidados) || 'null');
+        convidados = Array.isArray(salvoConvidados) ? salvoConvidados : [];
+      } catch (e) {
+        convidados = [];
+      }
+
+      try {
+        const salvoParceiros = JSON.parse(localStorage.getItem(CHAVES.parceiros) || 'null');
+        if (Array.isArray(salvoParceiros) && salvoParceiros.length > 0) {
+          parceiros = salvoParceiros;
+        }
+      } catch (e) {
+        parceiros = [...PARCEIROS_PADRAO];
+      }
+
+      try {
+        const salvoMapa = JSON.parse(localStorage.getItem(CHAVES.mapa) || 'null');
+        if (salvoMapa && typeof salvoMapa.lat === 'number' && typeof salvoMapa.lng === 'number') {
+          coords = salvoMapa;
+        }
+      } catch (e) {
+        // Mantém padrão
+      }
+
+      try {
+        const salvoSupa = JSON.parse(localStorage.getItem(CHAVES.supabase) || 'null');
+        if (salvoSupa && typeof salvoSupa === 'object') {
+          configSupabase = {
+            url: salvoSupa.url || '',
+            anonKey: salvoSupa.anonKey || ''
+          };
+        }
+      } catch (e) {
+        configSupabase = { url: '', anonKey: '' };
+      }
+
+      try {
+        fotoHomenageado = localStorage.getItem(CHAVES.foto) || '';
+      } catch (e) {
+        fotoHomenageado = '';
+      }
+
+      if (!estado.dataISO) {
+        estado.dataISO = obterPadraoDia31As19();
+      }
+      estado.dataTexto = formatarDataBonita(estado.dataISO);
+
+      carregarConviteDaURLSeExistir();
+      popularFormulario();
+      renderizarCartao();
+      renderizarConvidados();
+      renderizarParticipantesSorteio();
+      renderizarParceiros();
+      atualizarContagemVela3D();
+      iniciarMapas();
+      configurarMovimentoFoto3D();
+      gerarLinkWebConvite();
+
+      setInterval(atualizarContagemVela3D, 1000);
+    });
+  </script>
+</body>
+</html>
